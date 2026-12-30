@@ -1,0 +1,56 @@
+import { createContext, FormEvent, useContext, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { Session } from "@supabase/supabase-js";
+import { configured, db } from "@/lib/db";
+import type { Role } from "./entities";
+
+export const AuthContext = createContext<{ role: Role; userId: string; email: string }>({ role: "pendiente", userId: "", email: "" });
+export const useAuth = () => useContext(AuthContext);
+
+export function useSession() {
+  const [session, setSession] = useState<Session | null | undefined>(undefined);
+  useEffect(() => {
+    db.auth.getSession().then(({ data }) => setSession(data.session));
+    const { data } = db.auth.onAuthStateChange((_e, s) => setSession(s));
+    return () => data.subscription.unsubscribe();
+  }, []);
+  return session;
+}
+
+export function Login() {
+  const [register, setRegister] = useState(false);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const { email, password, full_name } = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    setBusy(true);
+    setMessage("");
+    const { error } = register
+      ? await db.auth.signUp({ email, password, options: { data: { full_name } } })
+      : await db.auth.signInWithPassword({ email, password });
+    setBusy(false);
+    if (error) setMessage(register ? error.message : "Correo o contraseña incorrectos.");
+    else if (register) setMessage("Cuenta creada. Confirma tu correo si te lo piden y espera a que el administrador te asigne un rol.");
+  };
+
+  return (
+    <div className="auth">
+      <p className="eyebrow">Equipo de la iglesia</p>
+      <h2 style={{ marginBottom: 20 }}>{register ? "Crear cuenta" : "Ingresar al panel"}</h2>
+      {!configured && <p className="note">Falta configurar Supabase (archivo .env). Revisa el README.</p>}
+      <form className="form" onSubmit={submit}>
+        {register && <label className="field">Nombre completo<input name="full_name" required maxLength={100} /></label>}
+        <label className="field">Correo<input name="email" type="email" required autoComplete="email" /></label>
+        <label className="field">Contraseña<input name="password" type="password" required minLength={8} autoComplete={register ? "new-password" : "current-password"} /></label>
+        {message && <p className="note" role="status">{message}</p>}
+        <button className="btn btn-primary" disabled={busy}>{busy ? "Espera…" : register ? "Crear cuenta" : "Ingresar"}</button>
+      </form>
+      <div className="actions" style={{ marginTop: 18, justifyContent: "space-between" }}>
+        <button className="btn btn-sm" onClick={() => { setRegister(!register); setMessage(""); }}>{register ? "Ya tengo cuenta" : "Solicitar acceso"}</button>
+        <Link to="/">Volver al sitio</Link>
+      </div>
+    </div>
+  );
+}
