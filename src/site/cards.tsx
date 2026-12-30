@@ -1,0 +1,33 @@
+import { Link } from "react-router-dom";
+import { fecha, Row } from "@/lib/db";
+
+export const upcoming = (events: Row[]) =>
+  events.filter((e) => e.status === "publicado" && new Date(e.starts_at).getTime() > Date.now() - 6 * 3600e3);
+
+export const PostCard = ({ post, ministries }: { post: Row; ministries: Row[] }) => {
+  const m = ministries.find((x) => x.id === post.ministry_id);
+  return (
+    <Link to={`/blog/${post.slug}`} className="card">
+      {post.image_url && <img src={post.image_url} alt="" loading="lazy" />}
+      <div className="card-body">
+        {m && <span className="pill">{m.name}</span>}
+        <span className="meta">{fecha(post.created_at)}</span>
+        <h3>{post.title}</h3>
+        <p>{post.excerpt}</p>
+        <span className="card-link">Leer más</span>
+      </div>
+    </Link>
+  );
+};
+
+export const EventCard = ({ event }: { event: Row }) => (
+  <article className="card">
+    {event.image_url && <img src={event.image_url} alt="" loading="lazy" />}
+    <div className="card-body">
+      <span className="pill">{fecha(event.starts_at, true)}</span>
+      <h3>{event.title}</h3>
+      <p>{event.description}</p>
+      {event.location && <span className="meta">📍 {event.location}</span>}
+    </div>
+  </article>
+);

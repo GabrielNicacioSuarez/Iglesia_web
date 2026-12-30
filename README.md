@@ -1,73 +1,34 @@
-# Welcome to your Lovable project
+# Iglesia Bautista Central · Trujillo
 
-## Project info
+Sitio web y panel de administración. React + TypeScript + Vite + Supabase.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Puesta en marcha
 
-## How can I edit this code?
+1. **Base de datos.** En Supabase → SQL Editor, ejecuta `supabase/migrations/20261230000000_sistema_completo.sql`.
+   En un proyecto nuevo y vacío, ejecuta antes `20260227222015_*.sql`. Haz una copia de seguridad primero:
+   la migración reemplaza las políticas de seguridad anteriores.
+2. **Variables.** Copia `.env.example` como `.env` con la URL y la clave pública (nunca la `service_role`).
+3. **Ejecutar.** `npm install` y `npm run dev` (http://localhost:8080). Para publicar: `npm run build`.
+4. **Primer administrador.** Entra a `/panel`, usa «Solicitar acceso» y luego ejecuta en el SQL Editor:
+   ```sql
+   update public.profiles set role = 'admin' where email = 'TU_CORREO';
+   ```
+   Los demás usuarios se aprueban desde Panel → Usuarios.
 
-There are several ways of editing your application.
+## Roles
 
-**Use Lovable**
+| Rol | Puede |
+|---|---|
+| admin | Todo: contenido, ministerios, grupos, etiquetas, usuarios, diseño y deshacer cambios |
+| moderador | Aprobar, devolver u ocultar publicaciones, avisos y eventos; mensajes, testimonios; ver historial |
+| editor | Publicaciones, avisos, eventos, descargas, páginas, historia, etiquetas nuevas, diseño y contenido |
+| pendiente | Nada (cuenta sin aprobar) |
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+Con la moderación activada (por defecto), las publicaciones, avisos y eventos del editor esperan aprobación.
+Diseño, páginas, historia y descargas se publican al instante. Todo queda en el historial.
 
-Changes made via Lovable will be committed automatically to this repo.
+## Límites
 
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+- «Deshacer» recupera datos, no archivos borrados del almacenamiento.
+- Deshacer un cambio antiguo también descarta los cambios posteriores sobre el mismo elemento.
+- Revisa en Supabase → Storage que no queden políticas antiguas que permitan subir archivos a cualquiera.

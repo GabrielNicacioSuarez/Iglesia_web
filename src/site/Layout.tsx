@@ -1,0 +1,89 @@
+import { useEffect, useState } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Menu, X } from "lucide-react";
+import { safeUrl, useRows } from "@/lib/db";
+import { useSettings, Settings } from "@/lib/settings";
+
+export function applyTheme(d: Settings["diseno"]) {
+  const s = document.documentElement.style;
+  s.setProperty("--accent", d.accent);
+  s.setProperty("--ink", d.ink);
+  s.setProperty("--paper", d.paper);
+  s.setProperty("--surface", d.paper);
+  s.setProperty("--soft", d.soft);
+  s.setProperty("--radius", `${d.radius}px`);
+  s.setProperty("--serif", `"${d.heading_font}", Georgia, serif`);
+}
+
+export default function Layout() {
+  const { settings } = useSettings();
+  const { general: g, diseno } = settings;
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  const { data: notices } = useRows("announcements", [["pinned", false], ["created_at", false]]);
+  const { data: pages } = useRows("pages", [["sort_order", true]]);
+  // Si hay sesión del personal la base devuelve todo, así que se filtra también aquí.
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Lima" });
+  const notice = notices?.find((n) => n.status === "publicado" &&
+    (!n.starts_on || n.starts_on <= today) && (!n.ends_on || n.ends_on >= today));
+
+  useEffect(() => applyTheme(diseno), [diseno]);
+  useEffect(() => { setOpen(false); window.scrollTo(0, 0); }, [pathname]);
+  useEffect(() => { document.title = `${g.name} · ${g.city}`; }, [g.name, g.city]);
+
+  const links = [
+    ["/", "Inicio"], ["/quienes-somos", "Quiénes somos"], ["/ministerios", "Ministerios"],
+    ["/blog", "Publicaciones"], ["/eventos", "Eventos"], ["/descargas", "Descargas"],
+    ...(pages ?? []).filter((p) => p.visible && p.in_menu).map((p) => [`/p/${p.slug}`, p.title]),
+    ["/contacto", "Contáctanos"],
+  ];
+
+  return (
+    <>
+      <div className="topline">
+        <div className="wrap">
+          <span>{g.address} · {g.service_times}</span>
+          {notice && (
+            <span><strong>Aviso:</strong> {notice.title}{notice.body ? ` — ${notice.body}` : ""}{" "}
+              {safeUrl(notice.link) && <a href={safeUrl(notice.link)}>Ver más</a>}</span>
+          )}
+        </div>
+      </div>
+      <header className="header">
+        <div className="wrap">
+          <Link to="/" className="brand">
+            <span className="brand-mark">{g.short_name}</span>
+            <span><strong>{g.name}</strong><small>{g.city} · Perú</small></span>
+          </Link>
+          <button className="btn btn-sm menu-btn" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Menú">
+            {open ? <X size={20} /> : <Menu size={20} />}
+          </button>
+          <nav className={`nav ${open ? "open" : ""}`}>
+            {links.map(([to, label]) => <NavLink key={to} to={to} end={to === "/"}>{label}</NavLink>)}
+          </nav>
+        </div>
+      </header>
+      <main><Outlet /></main>
+      <footer className="footer">
+        <div className="wrap">
+          <div>
+            <h2>{g.name}</h2>
+            <p>{g.footer}</p>
+            <p>{[g.address, g.phone, g.email].filter(Boolean).join(" · ")}</p>
+          </div>
+          <div>
+            <h2>Enlaces</h2>
+            {links.map(([to, label]) => <Link key={to} to={to}>{label}</Link>)}
+          </div>
+          <div>
+            <h2>Síguenos</h2>
+            {([["Facebook", g.facebook], ["Instagram", g.instagram], ["YouTube", g.youtube], ["X", g.x]] as const)
+              .filter(([, u]) => safeUrl(u))
+              .map(([n, u]) => <a key={n} href={safeUrl(u)} target="_blank" rel="noopener noreferrer">{n}</a>)}
+            <Link to="/panel">Acceso del equipo</Link>
+          </div>
+        </div>
+      </footer>
+    </>
+  );
+}
