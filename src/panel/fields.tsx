@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { db, Row, slugify, useRows } from "@/lib/db";
+import { db, Row, uploadUrl, useRows } from "@/lib/db";
 import { SECTIONS } from "@/lib/settings";
 
 export type FieldType = "text" | "textarea" | "number" | "boolean" | "date" | "datetime" | "color" | "image" | "file"
@@ -15,12 +15,19 @@ export interface Field {
   help?: string;
 }
 
-async function upload(file: File, bucket: "media" | "downloads") {
-  const ext = file.name.split(".").pop();
-  const path = `${Date.now()}-${slugify(file.name.replace(/\.[^.]+$/, "")) || "archivo"}.${ext}`;
-  const { error } = await db.storage.from(bucket).upload(path, file);
-  if (error) throw error;
-  return db.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+async function upload(file: File) {
+  const { data } = await db.auth.getSession();
+  if (!data.session) throw new Error("Tu sesión terminó, vuelve a ingresar");
+  const res = await fetch(uploadUrl, {
+    method: "POST",
+    headers: { authorization: `Bearer ${data.session.access_token}`, "content-type": "application/json" },
+    body: JSON.stringify({ type: file.type, size: file.size }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error ?? "error del servidor");
+  const put = await fetch(body.upload, { method: "PUT", headers: { "content-type": file.type }, body: file });
+  if (!put.ok) throw new Error("el almacenamiento rechazó el archivo");
+  return body.url as string;
 }
 
 function FileInput({ value, onChange, image }: { value: string; onChange: (v: string) => void; image: boolean }) {
@@ -36,7 +43,7 @@ function FileInput({ value, onChange, image }: { value: string; onChange: (v: st
           if (!file) return;
           if (file.size > 10 * 1024 * 1024) return toast.error("El archivo supera los 10 MB");
           setBusy(true);
-          try { onChange(await upload(file, image ? "media" : "downloads")); toast.success("Archivo subido"); }
+          try { onChange(await upload(file)); toast.success("Archivo subido"); }
           catch (err: any) { toast.error("No se pudo subir: " + err.message); }
           setBusy(false);
         }} />

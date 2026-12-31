@@ -1,12 +1,17 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient } from "@neon/neon-js/supabase";
 import { useQuery } from "@tanstack/react-query";
 
-const url = import.meta.env.VITE_SUPABASE_URL;
-const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-export const configured = Boolean(url && key);
+const authUrl = import.meta.env.VITE_NEON_AUTH_URL;
+const dataUrl = import.meta.env.VITE_NEON_DATA_API_URL;
+export const uploadUrl: string = import.meta.env.VITE_UPLOAD_URL ?? "";
+export const configured = Boolean(authUrl && dataUrl);
 
 // Sin .env el sitio igual se muestra con los textos por defecto.
-export const db = createClient(url || "http://localhost:54321", key || "sin-configurar");
+// allowAnonymous: los visitantes leen el contenido público sin iniciar sesión.
+export const db = createClient({
+  auth: { url: authUrl || "http://localhost:54321/auth", allowAnonymous: true },
+  dataApi: { url: dataUrl || "http://localhost:54321/rest/v1" },
+});
 
 export type Row = Record<string, any>;
 
