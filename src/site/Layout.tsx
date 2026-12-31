@@ -11,6 +11,7 @@ export function applyTheme(d: Settings["diseno"]) {
   s.setProperty("--paper", d.paper);
   s.setProperty("--surface", d.paper);
   s.setProperty("--soft", d.soft);
+  s.setProperty("--blue", d.blue);
   s.setProperty("--radius", `${d.radius}px`);
   s.setProperty("--serif", `"${d.heading_font}", Georgia, serif`);
 }
