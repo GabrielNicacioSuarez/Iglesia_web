@@ -45,6 +45,9 @@ export default function Panel() {
     queryKey: ["me", userId],
     enabled: !!userId,
     queryFn: async () => {
+      // Crea el perfil «pendiente» la primera vez que alguien entra.
+      const ensured = await db.rpc("ensure_profile");
+      if (ensured.error) throw ensured.error;
       const { data, error } = await db.from("profiles").select("*").eq("id", userId!).maybeSingle();
       if (error) throw error;
       return data as { role: Role; email: string } | null;
@@ -52,7 +55,7 @@ export default function Panel() {
   });
 
   // Al salir se borra la caché para que nadie vea datos privados del usuario anterior.
-  const logout = async () => { await db.auth.signOut(); qc.clear(); };
+  const logout = async () => { await db.auth.signOut(); qc.clear(); window.location.assign("/panel"); };
 
   if (session === undefined || isLoading) return <p className="auth">Cargando…</p>;
   if (!session) return <Login />;

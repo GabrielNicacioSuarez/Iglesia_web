@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: iglesia-ibc
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: VITE_NEON_AUTH_URL
+        value: https://ep-muddy-hall-bn3wbcmn.neonauth.c-10.us-east-2.aws.neon.tech/neondb/auth
+      - key: VITE_NEON_DATA_API_URL
+        value: https://ep-muddy-hall-bn3wbcmn.apirest.c-10.us-east-2.aws.neon.tech/neondb/rest/v1
+      - key: VITE_UPLOAD_URL
+        value: https://br-fragrant-scene-bn5ya2ad-subir.compute.c-10.us-east-2.aws.neon.tech/
