@@ -1,6 +1,8 @@
 import type { Field } from "./fields";
 
-export type Role = "admin" | "moderador" | "editor" | "pendiente";
+import type { Role } from "./roles";
+
+export type { Role };
 
 export interface Entity {
   table: string;
@@ -23,13 +25,13 @@ const sort: Field = { name: "sort_order", label: "Orden", type: "number", help: 
 const visible: Field = { name: "visible", label: "Visible en el sitio", type: "boolean" };
 const slug: Field = { name: "slug", label: "Dirección web (slug)", help: "Déjalo vacío para generarlo solo." };
 
-const editorial = { create: ["admin", "moderador", "editor"] as Role[], edit: ["admin", "moderador", "editor"] as Role[], remove: ["admin", "moderador", "editor"] as Role[], workflow: true };
+const all = (roles: Role[]) => ({ create: roles, edit: roles, remove: roles, workflow: true });
 const content = { create: ["admin", "editor"] as Role[], edit: ["admin", "editor", "moderador"] as Role[], remove: ["admin", "editor"] as Role[] };
 const adminOnly = { create: ["admin"] as Role[], edit: ["admin"] as Role[], remove: ["admin"] as Role[] };
 
 export const ENTITIES: Record<string, Entity> = {
   publicaciones: {
-    table: "posts", title: "Publicaciones", one: "publicación", nameKey: "title", order: [["created_at", false]], slugFrom: "title", ...editorial,
+    table: "posts", title: "Publicaciones", one: "publicación", nameKey: "title", order: [["created_at", false]], slugFrom: "title", ...all(["admin", "moderador", "editor", "lider"]),
     defaults: { status: "borrador", tags: [], featured: false },
     fields: [
       { name: "title", label: "Título", required: true },
@@ -43,7 +45,7 @@ export const ENTITIES: Record<string, Entity> = {
     ],
   },
   avisos: {
-    table: "announcements", title: "Avisos", one: "aviso", nameKey: "title", order: [["created_at", false]], ...editorial,
+    table: "announcements", title: "Avisos", one: "aviso", nameKey: "title", order: [["created_at", false]], ...all(["admin", "moderador", "editor", "secretaria"]),
     defaults: { status: "borrador", pinned: false },
     fields: [
       { name: "title", label: "Título", required: true },
@@ -56,7 +58,7 @@ export const ENTITIES: Record<string, Entity> = {
     ],
   },
   eventos: {
-    table: "events", title: "Eventos", one: "evento", nameKey: "title", order: [["starts_at", false]], ...editorial,
+    table: "events", title: "Eventos", one: "evento", nameKey: "title", order: [["starts_at", false]], ...all(["admin", "moderador", "editor", "secretaria", "lider"]),
     defaults: { status: "borrador" },
     fields: [
       { name: "title", label: "Título", required: true },
@@ -69,7 +71,8 @@ export const ENTITIES: Record<string, Entity> = {
     ],
   },
   descargas: {
-    table: "downloads", title: "Descargas", one: "documento", nameKey: "title", order: [["created_at", false]], ...content,
+    table: "downloads", title: "Descargas", one: "documento", nameKey: "title", order: [["created_at", false]],
+    create: ["admin", "editor", "secretaria"], edit: ["admin", "editor", "moderador", "secretaria"], remove: ["admin", "editor", "secretaria"],
     defaults: { type: "boletin", visible: true },
     fields: [
       { name: "title", label: "Título", required: true },

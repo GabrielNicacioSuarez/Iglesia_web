@@ -1,23 +1,27 @@
 import { FormEvent, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { db, fecha, Row, slugify, useRows } from "@/lib/db";
+import { db, Row, slugify, useRows } from "@/lib/db";
 import { useSettings } from "@/lib/settings";
 import { Entity } from "./entities";
 import { FieldInput } from "./fields";
 import { useAuth } from "./auth";
+import { WRITERS } from "./roles";
+import { cuando, hace } from "./time";
 
 export default function Crud({ entity }: { entity: Entity }) {
-  const { role, userId } = useAuth();
+  const { role, userId, ministryId } = useAuth();
   const { settings } = useSettings();
   const qc = useQueryClient();
   const { data = [], isLoading, error } = useRows(entity.table, entity.order);
   const [form, setForm] = useState<Row | null>(null);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
-  const needsApproval = entity.workflow && role === "editor" && settings.moderacion.require_approval;
+  const writer = WRITERS.includes(role);
+  const needsApproval = entity.workflow && writer && settings.moderacion.require_approval;
 
-  const fields = entity.fields.map((f) =>
+  // El líder solo trabaja con su ministerio: el campo se fija solo.
+  const fields = entity.fields.filter((f) => !(role === "lider" && f.name === "ministry_id")).map((f) =>
     f.name === "status" && needsApproval ? { ...f, options: ["borrador", "revision"], help: "Elige «revision» para que moderación lo publique." } : f);
 
   const edit = (row: Row) => setForm(needsApproval && row.status && !["borrador", "revision"].includes(row.status) ? { ...row, status: "revision" } : { ...row });
@@ -28,6 +32,7 @@ export default function Crud({ entity }: { entity: Entity }) {
     if (missing) return toast.error(`Falta completar: ${missing.label}`);
     const values: Row = {};
     fields.forEach((f) => { if (form![f.name] !== undefined) values[f.name] = form![f.name]; });
+    if (role === "lider") values.ministry_id = ministryId;
     if (entity.slugFrom) {
       let s = slugify(values.slug || values[entity.slugFrom]) || "sin-titulo";
       if (data.some((r) => r.slug === s && r.id !== form!.id)) s += "-" + Date.now().toString(36);
@@ -55,7 +60,7 @@ export default function Crud({ entity }: { entity: Entity }) {
   };
 
   const canRemove = (row: Row) =>
-    entity.remove.includes(role) && !(entity.workflow && role === "editor" && (row.author_id !== userId || row.status === "publicado"));
+    entity.remove.includes(role) && !(entity.workflow && writer && (row.author_id !== userId || row.status === "publicado"));
 
   if (form)
     return (
@@ -70,7 +75,7 @@ export default function Crud({ entity }: { entity: Entity }) {
       </form>
     );
 
-  const list = data.filter((r) => String(r[entity.nameKey] ?? "").toLowerCase().includes(q.toLowerCase()));
+  const list = data.filter((r) => role !== "lider" || r.ministry_id === ministryId).filter((r) => String(r[entity.nameKey] ?? "").toLowerCase().includes(q.toLowerCase()));
   return (
     <>
       <div className="heading">
@@ -95,7 +100,7 @@ export default function Crud({ entity }: { entity: Entity }) {
                     {r.status ?? ((r.visible ?? r.active) === false ? "oculto" : "visible")}
                   </span>
                 </td>
-                <td>{fecha(r.created_at)}</td>
+                <td>{cuando(r.created_at)}{r.updated_at && r.updated_at !== r.created_at && <><br /><small>Editado {hace(r.updated_at)}</small></>}</td>
                 <td className="right">
                   {entity.table === "posts" && <a className="btn btn-sm" href={`/blog/${r.slug}`} target="_blank" rel="noreferrer">Ver</a>}{" "}
                   {entity.edit.includes(role) && <button className="btn btn-sm" onClick={() => edit(r)}>Editar</button>}{" "}

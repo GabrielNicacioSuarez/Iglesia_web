@@ -137,18 +137,6 @@ input[type="color"] { width: 70px; height: 44px; border: 1px solid var(--line); 
 
 /* Panel */
 .auth { max-width: 420px; margin: 8vh auto; padding: 30px; border: 1px solid var(--line); border-top: 8px solid var(--accent); border-radius: var(--radius); }
-.panel { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; background: #faf9f4; color: #111; }
-.side { background: #111; color: #fff; padding: 22px 14px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
-.side .brand { padding: 0 8px 18px; }
-.side .brand small { color: var(--accent); text-transform: capitalize; }
-.side .brand-mark { box-shadow: none; }
-.side nav { display: flex; flex-direction: column; gap: 2px; }
-.side nav a, .side > a, .side > button { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; text-decoration: none; font: 700 .9rem inherit; color: #e9e7df; background: none; border: 0; cursor: pointer; text-align: left; }
-.side nav a:hover, .side > a:hover, .side > button:hover { background: #ffffff18; }
-.side nav a.active { background: var(--accent); color: #111; }
-.side .spacer { flex: 1; }
-.main { padding: 32px clamp(16px, 3vw, 40px); }
-.main h1 { font-size: 2rem; }
 .box { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; margin-bottom: 18px; }
 .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
 .stats .box { margin: 0; text-decoration: none; border-top: 5px solid var(--accent); }
@@ -177,10 +165,5 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .78rem; }
   .hero-media > img { height: 340px; }
   .hero-card { left: 10px; right: 10px; }
   .pastor, .trust { padding: 28px 22px; gap: 28px; }
-  .panel { grid-template-columns: minmax(0, 1fr); }
-  .side { position: static; height: auto; }
-  .side nav { flex-direction: row; overflow-x: auto; }
-  .side nav a { white-space: nowrap; }
-  .side .spacer { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
