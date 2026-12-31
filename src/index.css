@@ -2,7 +2,7 @@
 
 /* DISEÑO GENERAL: los colores se cambian desde el panel (Diseño y contenido). */
 :root {
-  --accent: #ffc800; --ink: #111111; --paper: #ffffff; --soft: #fff8dc; --blue: #12305c;
+  --accent: #ffc800; --ink: #111111; --paper: #ffffff; --soft: #fff8dc; --blue: #0a1845;
   --surface: #ffffff; --ink-soft: #55534b; --line: #e8e4d6;
   --radius: 14px; --serif: Georgia, "Times New Roman", serif;
   --container: 1200px; --gutter: clamp(18px, 4.5vw, 56px);
@@ -171,3 +171,4 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .78rem; }
 .logo { height: 56px; width: auto; }
 .logo-auth { height: 72px; margin: 0 auto 22px; }
 @media (max-width: 480px) { .header .logo { height: 46px; } }
+.link { border: 0; background: none; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
