@@ -112,6 +112,7 @@ const GROUPS: { key: keyof typeof DEFAULTS; title: string; fields: Field[]; admi
   { key: "diseno", title: "Colores, letra y secciones", fields: [
     t("accent", "Color principal (amarillo)", "color"), t("ink", "Color de texto (negro)", "color"),
     t("paper", "Color de fondo (blanco)", "color"), t("soft", "Fondo suave", "color"),
+    t("blue", "Color complementario (azul)", "color"),
     { name: "heading_font", label: "Letra de los títulos", type: "select", options: ["Georgia", "Playfair Display", "Inter", "Atkinson Hyperlegible"] },
     t("radius", "Redondeo de esquinas (px)", "number"), t("sections", "Orden y visibilidad de la portada", "sections")] },
   { key: "general", title: "Datos de la iglesia y redes", fields: [

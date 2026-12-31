@@ -2,7 +2,7 @@
 
 /* DISEÑO GENERAL: los colores se cambian desde el panel (Diseño y contenido). */
 :root {
-  --accent: #ffc800; --ink: #111111; --paper: #ffffff; --soft: #fff8dc;
+  --accent: #ffc800; --ink: #111111; --paper: #ffffff; --soft: #fff8dc; --blue: #12305c;
   --surface: #ffffff; --ink-soft: #55534b; --line: #e8e4d6;
   --radius: 14px; --serif: Georgia, "Times New Roman", serif;
   --container: 1200px; --gutter: clamp(18px, 4.5vw, 56px);
@@ -133,7 +133,7 @@ input[type="color"] { width: 70px; height: 44px; border: 1px solid var(--line); 
 .footer p, .footer a { color: #d8d6cf; }
 .footer a { display: block; text-decoration: none; padding-block: 3px; }
 .footer a:hover { color: var(--accent); }
-.footer h2 { font: 700 .95rem inherit; color: var(--accent); margin-bottom: 10px; }
+.footer h2 { font-family: inherit; font-weight: 700; font-size: .95rem; color: var(--accent); margin-bottom: 10px; }
 
 /* Panel */
 .auth { max-width: 420px; margin: 8vh auto; padding: 30px; border: 1px solid var(--line); border-top: 8px solid var(--accent); border-radius: var(--radius); }
@@ -167,3 +167,25 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .78rem; }
   .pastor, .trust { padding: 28px 22px; gap: 28px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+.logo { height: 56px; width: auto; }
+.logo-auth { height: 72px; margin: 0 auto 22px; }
+@media (max-width: 480px) { .header .logo { height: 46px; } }
+
+/* Azul complementario: solo en la web pública */
+.topline, .footer, .trust { background: var(--blue); }
+.topline, .topline span { color: #fff; }
+.header { border-bottom: 3px solid var(--blue); }
+main .eyebrow, main h1, main h2, main h3 { color: var(--blue); }
+main .trust h2, main .trust .eyebrow + h2, main .live h3, main .group h3 { color: #fff; }
+main .trust .eyebrow { color: var(--accent); }
+main .pastor h2 { color: var(--blue); }
+main .btn:not(.btn-primary):not(.btn-dark):not(.btn-danger) { border-color: var(--blue); color: var(--blue); }
+main .btn:not(.btn-primary):not(.btn-dark):not(.btn-danger):hover { background: var(--blue); color: #fff; }
+.nav a:hover, .nav a.active { color: var(--blue); }
+.values b { color: var(--blue); }
+.timeline li::before { background: var(--blue); }
+.live::before { background: color-mix(in srgb, var(--blue) 72%, transparent); }
+.group div { background: linear-gradient(transparent, color-mix(in srgb, var(--blue) 95%, transparent)); }
+.trust p, .footer p, .footer a { color: #dbe4f3; }
+.footer a:hover { color: var(--accent); }

@@ -40,6 +40,7 @@ export function Login() {
 
   return (
     <div className="auth">
+      <img className="logo logo-auth" src="/logo/ibc.png" alt="Iglesia Bautista Central" width={806} height={284} />
       <p className="eyebrow">Equipo de la iglesia</p>
       <h2 style={{ marginBottom: 20 }}>{register ? "Crear cuenta" : "Ingresar al panel"}</h2>
       {!configured && <p className="note">Falta configurar Neon (archivo .env). Revisa el README.</p>}

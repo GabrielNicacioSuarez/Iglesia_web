@@ -64,7 +64,7 @@ export const DEFAULTS = {
     video: "https://www.youtube.com/embed/LBMO_xPvEZU",
   },
   diseno: {
-    accent: "#ffc800", ink: "#111111", paper: "#ffffff", soft: "#fff8dc",
+    accent: "#ffc800", ink: "#111111", paper: "#ffffff", soft: "#fff8dc", blue: "#12305c",
     heading_font: "Georgia", radius: 14,
     sections: Object.keys(SECTIONS).map((key) => ({ key, visible: true })),
   },

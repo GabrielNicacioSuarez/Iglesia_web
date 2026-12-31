@@ -11,6 +11,7 @@ export function applyTheme(d: Settings["diseno"]) {
   s.setProperty("--paper", d.paper);
   s.setProperty("--surface", d.paper);
   s.setProperty("--soft", d.soft);
+  s.setProperty("--blue", d.blue);
   s.setProperty("--radius", `${d.radius}px`);
   s.setProperty("--serif", `"${d.heading_font}", Georgia, serif`);
 }
@@ -72,8 +73,7 @@ export default function Layout() {
       <header className="header">
         <div className="wrap">
           <Link to="/" className="brand">
-            <span className="brand-mark">{g.short_name}</span>
-            <span><strong>{g.name}</strong><small>{g.city} · Perú</small></span>
+            <img className="logo" src="/logo/ibc.png" alt={`${g.name}, ${g.city}`} width={806} height={284} />
           </Link>
           <button className="btn btn-sm menu-btn" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Menú">
             {open ? <X size={20} /> : <Menu size={20} />}
