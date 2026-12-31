@@ -43,6 +43,29 @@ export function Login() {
     setMessage("Correo confirmado. Ya puedes ingresar.");
   };
 
+  // Recuperar contraseña: "correo" pide el código; con un correo guardado se escribe la clave nueva.
+  const [reset, setReset] = useState<string | null>(null);
+
+  const recover = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const { email, code, password } = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    const auth = db.auth.getBetterAuthInstance();
+    setBusy(true);
+    setMessage("");
+    if (!reset) {
+      const { error } = await auth.forgetPassword.emailOtp({ email });
+      setBusy(false);
+      if (error) return setMessage("No se pudo enviar el código. Espera un minuto e inténtalo de nuevo.");
+      setReset(email);
+      return setMessage("Si el correo tiene una cuenta, te llegará un código. Revisa también spam.");
+    }
+    const { error } = await auth.emailOtp.resetPassword({ email: reset, otp: code.trim(), password });
+    setBusy(false);
+    if (error) return setMessage("No se pudo cambiar. Revisa el código (vence en 5 minutos) y usa al menos 8 caracteres.");
+    setReset(null);
+    setMessage("Contraseña cambiada. Ya puedes ingresar.");
+  };
+
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const { email, password, full_name } = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
@@ -86,6 +109,25 @@ export function Login() {
     </div>
   );
 
+  if (reset !== null) return (
+    <div className="auth">
+      {logo}
+      <p className="eyebrow">Recuperar acceso</p>
+      <h2 style={{ marginBottom: 20 }}>{reset ? "Nueva contraseña" : "¿Olvidaste tu contraseña?"}</h2>
+      <form key={reset ? "clave" : "correo"} className="form" onSubmit={recover}>
+        {reset ? <>
+          <label className="field">Código<input name="code" required inputMode="numeric" autoComplete="one-time-code" maxLength={10} autoFocus /></label>
+          <label className="field">Contraseña nueva<input name="password" type="password" required minLength={8} autoComplete="new-password" /></label>
+        </> : <label className="field">Correo<input name="email" type="email" required autoComplete="email" autoFocus /></label>}
+        {message && <p className="note" role="status">{message}</p>}
+        <button className="btn btn-primary" disabled={busy}>{busy ? "Espera…" : reset ? "Cambiar contraseña" : "Enviar código"}</button>
+      </form>
+      <div className="actions" style={{ marginTop: 18 }}>
+        <button className="btn btn-sm" onClick={() => { setReset(null); setMessage(""); }}>Volver</button>
+      </div>
+    </div>
+  );
+
   return (
     <div className="auth">
       {logo}
@@ -99,6 +141,7 @@ export function Login() {
         {message && <p className="note" role="status">{message}</p>}
         <button className="btn btn-primary" disabled={busy}>{busy ? "Espera…" : register ? "Crear cuenta" : "Ingresar"}</button>
       </form>
+      {!register && <p style={{ marginTop: 14 }}><button type="button" className="link" onClick={() => { setReset(""); setMessage(""); }}>¿Olvidaste tu contraseña?</button></p>}
       <div className="actions" style={{ marginTop: 18, justifyContent: "space-between" }}>
         <button className="btn btn-sm" onClick={() => { setRegister(!register); setMessage(""); }}>{register ? "Ya tengo cuenta" : "Solicitar acceso"}</button>
         <Link to="/">Volver al sitio</Link>

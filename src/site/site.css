@@ -2,8 +2,8 @@
 .site {
   --cream: color-mix(in srgb, var(--soft) 30%, #f6f4ee);
   --card-r: calc(var(--radius) + 12px);
-  --shadow: 0 10px 30px rgb(18 36 70 / .07);
-  --line: rgb(18 36 70 / .09);
+  --shadow: 0 10px 30px rgb(8 18 56 / .07);
+  --line: rgb(8 18 56 / .09);
   background: var(--cream); min-height: 100vh;
 }
 .site h1, .site h2, .site h3 { font-weight: 500; }
@@ -26,7 +26,7 @@
 
 .site .header { background: transparent; border: 0; top: 0; padding-block: 10px; }
 .site .header .wrap { display: block; min-height: 0; max-width: calc(var(--container) + 40px); padding-inline: 12px; }
-.site .bar { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 8px 12px 8px 22px; background: var(--surface); border-radius: 999px; box-shadow: 0 10px 30px rgb(18 36 70 / .12); }
+.site .bar { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 8px 12px 8px 22px; background: var(--surface); border-radius: 999px; box-shadow: 0 10px 30px rgb(8 18 56 / .12); }
 .site .header .logo { height: 50px; }
 .site .nav { gap: 2px; flex-wrap: wrap; justify-content: flex-end; }
 .site .nav a { border: 0; border-radius: 999px; padding: 9px 12px; font-size: .9rem; }
@@ -52,7 +52,7 @@
 .site .welcome { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
 .site .visit { position: relative; background: var(--blue); border-radius: var(--card-r); padding: 28px 86px 28px 28px; }
 .site main .visit h2 { color: #fff; font-size: 1.5rem; margin-bottom: 8px; }
-.site .visit p { color: #dbe4f3; }
+.site .visit p { color: #dce1f2; }
 .site .round { position: absolute; right: 22px; top: 22px; width: 46px; height: 46px; border-radius: 50%; background: var(--accent); color: #111; display: grid; place-items: center; }
 .site .verse { margin: 0; max-width: none; border: 0; background: var(--soft); border-radius: var(--card-r); padding: 26px 28px 24px 74px; position: relative; font-family: var(--serif); font-size: 1.15rem; display: flex; flex-direction: column; justify-content: center; }
 .site .verse::before { content: "“"; position: absolute; left: 24px; top: 16px; font: 4.6rem/1 var(--serif); color: var(--blue); font-style: normal; }
@@ -65,7 +65,7 @@
 /* Tarjetas */
 .site .section { padding-block: 54px 8px; }
 .site .card { border: 0; border-radius: var(--card-r); box-shadow: var(--shadow); }
-.site a.card:hover { box-shadow: 0 18px 36px rgb(18 36 70 / .14); }
+.site a.card:hover { box-shadow: 0 18px 36px rgb(8 18 56 / .14); }
 .site .card > img { width: calc(100% - 20px); margin: 10px 10px 0; border-radius: calc(var(--card-r) - 8px); }
 .site .card-link { text-decoration: none; align-self: flex-start; background: #111; color: #fff; border-radius: 999px; padding: 7px 18px; font-size: .85rem; margin-top: auto; }
 .site .card-link::after { content: " →"; }
@@ -84,7 +84,7 @@
 .site .trust { background: var(--blue); border-radius: var(--card-r); }
 .site main .trust h2 { color: #fff; }
 .site .trust .eyebrow { color: var(--accent); }
-.site .trust p { color: #dbe4f3; }
+.site .trust p { color: #dce1f2; }
 
 /* Cabecera azul de las páginas interiores */
 .site .page-head { background: var(--blue); border: 0; border-radius: 0 0 40px 40px; padding-block: 40px 62px; margin-bottom: 0; }
@@ -107,8 +107,8 @@
 /* Pie de página */
 .site .footer { background: var(--blue); border: 0; border-radius: 40px 40px 0 0; margin-top: 80px; color: #fff; }
 .site .footer .wrap { padding-block: 36px; }
-.site .footer p { color: #dbe4f3; }
-.site .footer a { color: #dbe4f3; text-decoration: none; padding: 0; display: inline-block; }
+.site .footer p { color: #dce1f2; }
+.site .footer a { color: #dce1f2; text-decoration: none; padding: 0; display: inline-block; }
 .site .footer a:hover { color: var(--accent); }
 .site .footer .footer-call { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px; border-bottom: 1px solid #ffffff26; }
 .site .footer-call h2 { color: #fff; font: 500 clamp(1.7rem, 3vw, 2.4rem)/1.2 var(--serif); margin: 0; }
@@ -119,12 +119,12 @@
 .site .footer h3 { color: var(--accent); font: 700 .8rem/1.2 "Atkinson Hyperlegible", sans-serif; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 16px; }
 .site .footer-links { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 18px; justify-items: start; }
 .site .contact { display: grid; gap: 12px; }
-.site .contact li { display: flex; gap: 10px; align-items: flex-start; color: #dbe4f3; overflow-wrap: anywhere; }
+.site .contact li { display: flex; gap: 10px; align-items: flex-start; color: #dce1f2; overflow-wrap: anywhere; }
 .site .contact svg { color: var(--accent); flex-shrink: 0; margin-top: 4px; }
 .site .socials { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .site .footer .socials a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #ffffff1a; color: #fff; font-weight: 700; }
 .site .footer .socials a:hover { background: var(--accent); color: #111; }
-.site .footer .footer-base { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; border-top: 1px solid #ffffff26; padding-block: 20px; font-size: .85rem; color: #dbe4f3; }
+.site .footer .footer-base { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; border-top: 1px solid #ffffff26; padding-block: 20px; font-size: .85rem; color: #dce1f2; }
 
 .tabbar { display: none; }
 
@@ -163,7 +163,7 @@
   .site .footer .footer-cols { grid-template-columns: 1fr; gap: 30px; }
   .site .footer .footer-call .btn { width: 100%; }
 
-  .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; z-index: 60; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); background: var(--surface); border-radius: 28px; padding: 8px 6px; box-shadow: 0 8px 30px rgb(18 36 70 / .2); }
+  .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; z-index: 60; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); background: var(--surface); border-radius: 28px; padding: 8px 6px; box-shadow: 0 8px 30px rgb(8 18 56 / .2); }
   .tabbar a, .tabbar button { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 7px 0; border: 0; border-radius: 20px; background: none; color: #55534b; font: 700 .62rem/1.2 "Atkinson Hyperlegible", sans-serif; text-decoration: none; cursor: pointer; }
   .tabbar a.active { background: var(--blue); color: var(--accent); }
 }
