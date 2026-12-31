@@ -1,5 +1,5 @@
 // Entrega una URL firmada para subir un archivo al bucket "archivos".
-// Solo admin, moderador o editor: el rol se consulta a la Data API con el token del usuario.
+// El permiso (can_upload) se consulta a la Data API con el token del usuario.
 import { createHash, createHmac, randomUUID } from "node:crypto";
 
 const TYPES = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif", "application/pdf": "pdf" };
@@ -39,13 +39,13 @@ export default {
     if (request.method !== "POST") return reply(405, { error: "Método no permitido" });
     const authorization = request.headers.get("authorization");
     if (!authorization) return reply(401, { error: "Inicia sesión" });
-    const check = await fetch(`${env.NEON_DATA_API_URL.replace(/\/$/, "")}/rpc/my_role`, {
+    const check = await fetch(`${env.NEON_DATA_API_URL.replace(/\/$/, "")}/rpc/can_upload`, {
       method: "POST",
       headers: { authorization, "content-type": "application/json" },
       body: "{}",
     });
-    const role = check.ok ? await check.json() : null;
-    if (!["admin", "moderador", "editor"].includes(role)) return reply(403, { error: "No tienes permiso para subir archivos" });
+    const allowed = check.ok && (await check.json()) === true;
+    if (!allowed) return reply(403, { error: "No tienes permiso para subir archivos" });
     const { type, size } = await request.json().catch(() => ({}));
     const ext = TYPES[type];
     if (!ext || !Number.isInteger(size) || size < 1 || size > 10 * 1024 * 1024)

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { db, Row, uploadUrl, useRows } from "@/lib/db";
 import { SECTIONS } from "@/lib/settings";
+import Select from "./Select";
 
 export type FieldType = "text" | "textarea" | "number" | "boolean" | "date" | "datetime" | "color" | "image" | "file"
   | "select" | "ministry" | "tags" | "list" | "sections";
@@ -55,10 +56,8 @@ function FileInput({ value, onChange, image }: { value: string; onChange: (v: st
 function MinistrySelect({ value, onChange }: { value: string; onChange: (v: string | null) => void }) {
   const { data = [] } = useRows("ministries", [["sort_order", true]]);
   return (
-    <select value={value ?? ""} onChange={(e) => onChange(e.target.value || null)}>
-      <option value="">General (sin ministerio)</option>
-      {data.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-    </select>
+    <Select label="Ministerio" value={value ?? ""} onChange={(v) => onChange(v || null)}
+      options={[{ value: "", label: "General (sin ministerio)" }, ...data.map((m) => ({ value: m.id, label: m.name }))]} />
   );
 }
 
@@ -133,11 +132,8 @@ export function FieldInput({ field, value, onChange }: { field: Field; value: an
         const local = value ? new Date(new Date(value).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "";
         return <input type="datetime-local" value={local} required={field.required} onChange={(e) => onChange(e.target.value ? new Date(e.target.value).toISOString() : null)} />;
       }
-      case "select": return (
-        <select value={value ?? ""} onChange={(e) => onChange(e.target.value)}>
-          {field.options!.map((o) => <option key={o} value={o}>{o}</option>)}
-        </select>
-      );
+      case "select": return <Select label={field.label} value={value ?? ""} onChange={onChange}
+        options={field.options!.map((o) => ({ value: o, label: o.charAt(0).toUpperCase() + o.slice(1) }))} />;
       case "ministry": return <MinistrySelect value={value} onChange={onChange} />;
       case "tags": return <TagPicker value={value} onChange={onChange} />;
       case "image": return <FileInput value={value} onChange={onChange} image />;
@@ -148,7 +144,7 @@ export function FieldInput({ field, value, onChange }: { field: Field; value: an
     }
   };
   // Los grupos de controles no pueden ir dentro de un <label>.
-  const Wrap: any = ["tags", "list", "sections", "image", "file"].includes(t) ? "div" : "label";
+  const Wrap: any = ["tags", "list", "sections", "image", "file", "select", "ministry"].includes(t) ? "div" : "label";
   return (
     <Wrap className="field">
       {field.label}{field.required && " *"}

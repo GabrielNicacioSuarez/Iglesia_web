@@ -1,5 +1,4 @@
 import { FormEvent, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { db, fecha, Row, useRows } from "@/lib/db";
@@ -8,6 +7,9 @@ import { applyTheme } from "@/site/Layout";
 import { Field, FieldInput } from "./fields";
 import { ENTITIES } from "./entities";
 import { useAuth } from "./auth";
+import { ACTIONS, itemName, TABLES, useAudit } from "./data";
+import { cuando, dia, hace, hora } from "./time";
+import Select from "./Select";
 
 const REVIEWABLE = ["publicaciones", "avisos", "eventos"];
 
@@ -16,28 +18,6 @@ function usePending() {
   const avisos = useRows("announcements").data ?? [];
   const events = useRows("events").data ?? [];
   return { publicaciones: posts, avisos, eventos: events } as Record<string, Row[]>;
-}
-
-export function Summary() {
-  const { role } = useAuth();
-  const lists = usePending();
-  const messages = useRows("contacts").data ?? [];
-  const pending = Object.values(lists).flat().filter((r) => r.status === "revision").length;
-  const cards = [
-    ["publicaciones", lists.publicaciones.filter((p) => p.status === "publicado").length, "Publicaciones en línea"],
-    [role === "editor" ? "publicaciones" : "revision", pending, "Pendientes de revisión"],
-    ["eventos", lists.eventos.length, "Eventos"],
-    ["avisos", lists.avisos.filter((a) => a.status === "publicado").length, "Avisos publicados"],
-    ...(role === "editor" ? [] : [["mensajes", messages.filter((m) => !m.read && !m.archived).length, "Mensajes sin leer"]]),
-  ] as [string, number, string][];
-  return (
-    <>
-      <h1 style={{ marginBottom: 22 }}>Resumen</h1>
-      <div className="stats">
-        {cards.map(([to, n, label]) => <Link key={label} to={`/panel/${to}`} className="box"><strong>{n}</strong>{label}</Link>)}
-      </div>
-    </>
-  );
 }
 
 export function Review() {
@@ -94,6 +74,7 @@ export function Review() {
 }
 
 export function Messages() {
+  const { role } = useAuth();
   const { data = [] } = useRows("contacts");
   const qc = useQueryClient();
   const [archived, setArchived] = useState(false);
@@ -113,13 +94,13 @@ export function Messages() {
       {list.map((m) => (
         <article className="box" key={m.id}>
           <h3>{m.name} {!m.read && <span className="status status-revision">nuevo</span>}</h3>
-          <p><a href={`mailto:${encodeURIComponent(m.email)}`}>{m.email}</a> · {fecha(m.created_at, true)}</p>
+          <p><a href={`mailto:${encodeURIComponent(m.email)}`}>{m.email}</a> · {cuando(m.created_at)}</p>
           <p style={{ marginBlock: 10, whiteSpace: "pre-line" }}>{m.message}</p>
-          <div className="actions">
+          {role !== "pastor" && <div className="actions">
             <button className="btn btn-sm" onClick={() => run(db.from("contacts").update({ read: !m.read } as never).eq("id", m.id))}>{m.read ? "Marcar sin leer" : "Marcar leído"}</button>
             <button className="btn btn-sm" onClick={() => run(db.from("contacts").update({ archived: !m.archived } as never).eq("id", m.id))}>{m.archived ? "Restaurar" : "Archivar"}</button>
             <button className="btn btn-sm btn-danger" onClick={() => confirm("¿Eliminar este mensaje?") && run(db.from("contacts").delete().eq("id", m.id))}>Eliminar</button>
-          </div>
+          </div>}
         </article>
       ))}
     </>
@@ -198,112 +179,69 @@ export function Design() {
   );
 }
 
-const ROLE_HELP = "admin: todo · moderador: aprueba y supervisa · editor: publicaciones y diseño · pendiente: sin acceso";
-
-export function Users() {
-  const { userId } = useAuth();
-  const { data = [] } = useRows("profiles");
-  const qc = useQueryClient();
-  const setRole = async (id: string, role: string) => {
-    const { error } = await db.from("profiles").update({ role } as never).eq("id", id);
-    if (error) toast.error(error.message);
-    else toast.success("Rol actualizado");
-    qc.invalidateQueries({ queryKey: ["profiles"] });
-  };
-  return (
-    <>
-      <h1>Usuarios</h1>
-      <p className="note">{ROLE_HELP}. Las personas nuevas usan «Solicitar acceso» en la pantalla de ingreso.</p>
-      <div className="table-wrap">
-        <table>
-          <thead><tr><th>Persona</th><th>Desde</th><th>Rol</th></tr></thead>
-          <tbody>
-            {data.map((u) => (
-              <tr key={u.id}>
-                <td><strong>{u.full_name || "Sin nombre"}</strong><br />{u.email}</td>
-                <td>{fecha(u.created_at)}</td>
-                <td>
-                  <select aria-label={`Rol de ${u.email}`} value={u.role} disabled={u.id === userId} onChange={(e) => setRole(u.id, e.target.value)}>
-                    {["pendiente", "editor", "moderador", "admin"].map((r) => <option key={r}>{r}</option>)}
-                  </select>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </>
-  );
-}
-
-const TABLES: Record<string, string> = {
-  posts: "Publicación", announcements: "Aviso", events: "Evento", ministries: "Ministerio", tags: "Etiqueta", groups: "Grupo",
-  testimonials: "Testimonio", downloads: "Descarga", timeline: "Historia", pages: "Página", site_settings: "Diseño y contenido",
-  contacts: "Mensaje", profiles: "Usuario",
-};
-const ACTIONS: Record<string, string> = { INSERT: "Creó", UPDATE: "Modificó", DELETE: "Eliminó" };
-
 export function History() {
   const { role } = useAuth();
   const qc = useQueryClient();
-  const [limit, setLimit] = useState(50);
-  const [data, setData] = useState<Row[]>([]);
-  const [version, setVersion] = useState(0);
-
-  useEffect(() => {
-    db.from("audit_log").select("*").order("id", { ascending: false }).limit(limit).then(({ data, error }) => {
-      if (error) toast.error(error.message);
-      else setData(data as Row[]);
-    });
-  }, [limit, version]);
+  const [limit, setLimit] = useState(100);
+  const [table, setTable] = useState("");
+  const [user, setUser] = useState("");
+  const [day, setDay] = useState("");
+  const { data = [], error } = useAudit(limit);
 
   const undo = async (e: Row) => {
     if (!confirm("¿Deshacer este cambio? Se restaura como estaba antes. Si hubo cambios posteriores en el mismo elemento, también se pierden.")) return;
     const { error } = await db.rpc("revert_change" as never, { log_id: e.id } as never);
     if (error) return toast.error(error.message);
     toast.success("Cambio deshecho");
-    setVersion((v) => v + 1);
     qc.invalidateQueries();
   };
 
-  const name = (e: Row) => {
-    const d = e.new_data ?? e.old_data;
-    return d.title ?? d.name ?? d.label ?? d.email ?? d.key ?? "";
-  };
   const changed = (e: Row) => e.action === "UPDATE"
     ? Object.keys(e.new_data).filter((k) => k !== "updated_at" && JSON.stringify(e.new_data[k]) !== JSON.stringify(e.old_data[k]))
     : [];
 
+  const users = [...new Set(data.map((e) => e.user_email ?? "Sistema"))];
+  const list = data.filter((e) => (!table || e.table_name === table) && (!user || (e.user_email ?? "Sistema") === user)
+    && (!day || new Date(e.at).toLocaleDateString("en-CA", { timeZone: "America/Lima" }) === day));
+  const days = [...new Set(list.map((e) => dia(e.at)))];
+
   return (
     <>
-      <h1 style={{ marginBottom: 20 }}>Historial de cambios</h1>
-      <div className="table-wrap">
-        <table>
-          <thead><tr><th>Cuándo y quién</th><th>Cambio</th><th /></tr></thead>
-          <tbody>
-            {data.map((e) => (
-              <tr key={e.id}>
-                <td>{fecha(e.at, true)}<br /><small>{e.user_email ?? "Sistema"}</small></td>
-                <td>
-                  <strong>{ACTIONS[e.action]} · {TABLES[e.table_name] ?? e.table_name}</strong> {name(e)}
+      <div className="heading">
+        <h1>Historial de cambios</h1>
+        <div className="actions">
+          <Select label="Sección" value={table} onChange={setTable} options={[{ value: "", label: "Todas las secciones" }, ...Object.entries(TABLES).map(([value, label]) => ({ value, label }))]} />
+          <Select label="Persona" value={user} onChange={setUser} options={[{ value: "", label: "Todas las personas" }, ...users.map((u) => ({ value: u, label: u }))]} />
+          <input type="date" aria-label="Fecha" value={day} onChange={(e) => setDay(e.target.value)} style={{ width: 170 }} />
+        </div>
+      </div>
+      {error && <p className="note">No se pudo cargar: {(error as Error).message}</p>}
+      {!list.length && <p className="empty">No hay cambios con esos filtros.</p>}
+      {days.map((d) => (
+        <section key={d}>
+          <h3 className="section-title">{d}</h3>
+          <div className="glass timeline-log">
+            {list.filter((e) => dia(e.at) === d).map((e) => (
+              <div key={e.id} className="log">
+                <time dateTime={e.at}><b>{hora(e.at)}</b><small>{hace(e.at)}</small></time>
+                <div>
+                  <strong>{ACTIONS[e.action]} · {TABLES[e.table_name] ?? e.table_name}</strong> {itemName(e)}
+                  <small>{e.user_email ?? "Sistema"}</small>
                   {changed(e).length > 0 && (
                     <details>
                       <summary>Ver qué cambió ({changed(e).join(", ")})</summary>
                       {changed(e).map((k) => <pre key={k}>{k}: {JSON.stringify(e.old_data[k])} → {JSON.stringify(e.new_data[k])}</pre>)}
                     </details>
                   )}
-                </td>
-                <td className="right">
-                  {e.reverted_at ? <span className="status">deshecho</span>
-                    : role === "admin" && <button className="btn btn-sm" onClick={() => undo(e)}>Deshacer</button>}
-                </td>
-              </tr>
+                </div>
+                {e.reverted_at ? <span className="status">deshecho · {cuando(e.reverted_at)}</span>
+                  : role === "admin" ? <button className="btn btn-sm" onClick={() => undo(e)}>Deshacer</button> : <span />}
+              </div>
             ))}
-            {!data.length && <tr><td colSpan={3}>Todavía no hay cambios.</td></tr>}
-          </tbody>
-        </table>
-      </div>
-      {data.length === limit && <button className="btn" style={{ marginTop: 16 }} onClick={() => setLimit(limit + 100)}>Ver más antiguos</button>}
+          </div>
+        </section>
+      ))}
+      {data.length === limit && <button className="btn" style={{ marginTop: 16 }} onClick={() => setLimit(limit + 200)}>Ver más antiguos</button>}
     </>
   );
 }

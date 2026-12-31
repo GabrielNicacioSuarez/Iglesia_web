@@ -4,7 +4,7 @@ Sitio web y panel de administración. React + TypeScript + Vite. Base de datos, 
 
 ## Puesta en marcha
 
-1. **Base de datos.** En un proyecto de Neon con Neon Auth y Data API activados, ejecuta `neon/schema.sql`.
+1. **Base de datos.** En un proyecto de Neon con Neon Auth y Data API activados, ejecuta `neon/schema.sql` y luego `neon/002_panel.sql`.
 2. **Archivos.** Crea el bucket `archivos` (lectura pública) y despliega `neon/subir/index.mjs` como Neon Function `subir`.
 3. **Variables.** Copia `.env.example` como `.env`.
 4. **Ejecutar.** `npm install` y `npm run dev` (http://localhost:8080).
@@ -22,13 +22,17 @@ La carpeta `supabase/` es la versión anterior; ya no se usa.
 
 | Rol | Puede |
 |---|---|
-| admin | Todo: contenido, ministerios, grupos, etiquetas, usuarios, diseño y deshacer cambios |
-| moderador | Aprobar, devolver u ocultar publicaciones, avisos y eventos; mensajes, testimonios; ver historial |
-| editor | Publicaciones, avisos, eventos, descargas, páginas, historia, etiquetas nuevas, diseño y contenido |
-| pendiente | Nada (cuenta sin aprobar) |
+| admin | Todo: contenido, usuarios y solicitudes, diseño y deshacer cambios |
+| pastor | Ver todo (contenido, mensajes, métricas, historial) sin modificar |
+| moderador | Aprobar, devolver u ocultar contenido; mensajes, testimonios, métricas e historial |
+| editor | Publicaciones, avisos, eventos, descargas, páginas, historia, etiquetas y diseño |
+| secretaria | Avisos, eventos, descargas y mensajes |
+| lider | Publicaciones y eventos de su ministerio |
+| pendiente / rechazado | Sin acceso |
 
-Con la moderación activada (por defecto), las publicaciones, avisos y eventos del editor esperan aprobación.
-Diseño, páginas, historia y descargas se publican al instante. Todo queda en el historial.
+Con la moderación activada (por defecto), lo que escriben editor, secretaría y líder espera aprobación.
+
+**Métricas:** el sitio registra vistas sin direcciones IP ni datos personales. Las visitas del equipo con sesión iniciada no cuentan.
 
 ## Límites
 

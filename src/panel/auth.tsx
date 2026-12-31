@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { configured, db } from "@/lib/db";
 import type { Role } from "./entities";
 
-export const AuthContext = createContext<{ role: Role; userId: string; email: string }>({ role: "pendiente", userId: "", email: "" });
+export const AuthContext = createContext<{ role: Role; userId: string; email: string; name: string; ministryId: string | null }>(
+  { role: "pendiente", userId: "", email: "", name: "", ministryId: null });
 export const useAuth = () => useContext(AuthContext);
 
 type Session = NonNullable<Awaited<ReturnType<typeof db.auth.getSession>>["data"]["session"]>;
