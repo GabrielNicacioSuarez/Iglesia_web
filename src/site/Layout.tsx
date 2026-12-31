@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import { BookOpen, CalendarDays, Home, Menu, MessageCircle, X } from "lucide-react";
 import { safeUrl, useRows, db, configured } from "@/lib/db";
 import { useSettings, Settings } from "@/lib/settings";
+import "./site.css";
 
 export function applyTheme(d: Settings["diseno"]) {
   const s = document.documentElement.style;
@@ -60,7 +61,7 @@ export default function Layout() {
   ];
 
   return (
-    <>
+    <div className="site">
       <div className="topline">
         <div className="wrap">
           <span>{g.address} · {g.service_times}</span>
@@ -78,7 +79,7 @@ export default function Layout() {
           <button className="btn btn-sm menu-btn" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Menú">
             {open ? <X size={20} /> : <Menu size={20} />}
           </button>
-          <nav className={`nav ${open ? "open" : ""}`}>
+          <nav className={`nav ${open ? "open" : ""}`} onClick={() => setOpen(false)}>
             {links.map(([to, label]) => <NavLink key={to} to={to} end={to === "/"}>{label}</NavLink>)}
           </nav>
         </div>
@@ -104,6 +105,11 @@ export default function Layout() {
           </div>
         </div>
       </footer>
-    </>
+      <nav className="tabbar" aria-label="Accesos rápidos">
+        {([["/", "Inicio", Home], ["/blog", "Publicaciones", BookOpen], ["/eventos", "Eventos", CalendarDays], ["/contacto", "Escríbenos", MessageCircle]] as const)
+          .map(([to, label, Icon]) => <NavLink key={to} to={to} end={to === "/"} onClick={() => setOpen(false)}><Icon size={21} /><span>{label}</span></NavLink>)}
+        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open}>{open ? <X size={21} /> : <Menu size={21} />}<span>Más</span></button>
+      </nav>
+    </div>
   );
 }

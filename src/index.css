@@ -171,21 +171,3 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .78rem; }
 .logo { height: 56px; width: auto; }
 .logo-auth { height: 72px; margin: 0 auto 22px; }
 @media (max-width: 480px) { .header .logo { height: 46px; } }
-
-/* Azul complementario: solo en la web pública */
-.topline, .footer, .trust { background: var(--blue); }
-.topline, .topline span { color: #fff; }
-.header { border-bottom: 3px solid var(--blue); }
-main .eyebrow, main h1, main h2, main h3 { color: var(--blue); }
-main .trust h2, main .trust .eyebrow + h2, main .live h3, main .group h3 { color: #fff; }
-main .trust .eyebrow { color: var(--accent); }
-main .pastor h2 { color: var(--blue); }
-main .btn:not(.btn-primary):not(.btn-dark):not(.btn-danger) { border-color: var(--blue); color: var(--blue); }
-main .btn:not(.btn-primary):not(.btn-dark):not(.btn-danger):hover { background: var(--blue); color: #fff; }
-.nav a:hover, .nav a.active { color: var(--blue); }
-.values b { color: var(--blue); }
-.timeline li::before { background: var(--blue); }
-.live::before { background: color-mix(in srgb, var(--blue) 72%, transparent); }
-.group div { background: linear-gradient(transparent, color-mix(in srgb, var(--blue) 95%, transparent)); }
-.trust p, .footer p, .footer a { color: #dbe4f3; }
-.footer a:hover { color: var(--accent); }
