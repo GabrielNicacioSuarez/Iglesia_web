@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { BookOpen, CalendarDays, Home, Menu, MessageCircle, X } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarDays, Clock, Facebook, Home, Instagram, Mail, MapPin, Menu, MessageCircle, Phone, Play, X, Youtube } from "lucide-react";
 import { safeUrl, useRows, db, configured } from "@/lib/db";
 import { useSettings, Settings } from "@/lib/settings";
 import "./site.css";
@@ -38,7 +38,7 @@ function useTrackView(path: string) {
 
 export default function Layout() {
   const { settings } = useSettings();
-  const { general: g, diseno } = settings;
+  const { general: g, diseno, transmision } = settings;
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   useTrackView(pathname);
@@ -60,49 +60,78 @@ export default function Layout() {
     ["/contacto", "Contáctanos"],
   ];
 
+  const socials = ([["Facebook", g.facebook, Facebook], ["Instagram", g.instagram, Instagram], ["YouTube", g.youtube, Youtube], ["X", g.x, null]] as const)
+    .filter(([, u]) => safeUrl(u));
+  const year = new Intl.DateTimeFormat("en-US", { timeZone: "America/Lima", year: "numeric" }).format(new Date());
+
   return (
     <div className="site">
       <div className="topline">
         <div className="wrap">
-          <span>{g.address} · {g.service_times}</span>
+          <span><MapPin size={14} />{g.address}</span>
+          <span><Clock size={14} />{g.service_times}</span>
           {notice && (
-            <span><strong>Aviso:</strong> {notice.title}{notice.body ? ` — ${notice.body}` : ""}{" "}
+            <span className="notice"><strong>Aviso</strong> {notice.title}{notice.body ? ` — ${notice.body}` : ""}{" "}
               {safeUrl(notice.link) && <a href={safeUrl(notice.link)}>Ver más</a>}</span>
           )}
         </div>
       </div>
       <header className="header">
         <div className="wrap">
-          <Link to="/" className="brand">
-            <img className="logo" src="/logo/ibc.png" alt={`${g.name}, ${g.city}`} width={806} height={284} />
-          </Link>
-          <button className="btn btn-sm menu-btn" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Menú">
-            {open ? <X size={20} /> : <Menu size={20} />}
-          </button>
-          <nav className={`nav ${open ? "open" : ""}`} onClick={() => setOpen(false)}>
-            {links.map(([to, label]) => <NavLink key={to} to={to} end={to === "/"}>{label}</NavLink>)}
-          </nav>
+          <div className="bar">
+            <Link to="/" className="brand">
+              <img className="logo" src="/logo/ibc.png" alt={`${g.name}, ${g.city}`} width={806} height={284} />
+            </Link>
+            <button className="btn btn-sm menu-btn" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Menú">
+              {open ? <X size={20} /> : <Menu size={20} />}
+            </button>
+            <nav className={`nav ${open ? "open" : ""}`} onClick={() => setOpen(false)}>
+              {links.map(([to, label]) => <NavLink key={to} to={to} end={to === "/"}>{label}</NavLink>)}
+            </nav>
+            {safeUrl(transmision.url) && (
+              <a className="btn btn-sm btn-primary live-btn" href={safeUrl(transmision.url)} target="_blank" rel="noopener noreferrer">
+                <Play size={14} fill="currentColor" />En vivo
+              </a>
+            )}
+          </div>
         </div>
       </header>
       <main><Outlet /></main>
       <footer className="footer">
-        <div className="wrap">
+        <div className="wrap footer-call">
           <div>
-            <h2>{g.name}</h2>
+            <h2>Te esperamos</h2>
+            <p>{g.service_times} · {g.address}</p>
+          </div>
+          <Link className="btn btn-primary" to="/contacto">Escríbenos <ArrowRight size={18} /></Link>
+        </div>
+        <div className="wrap footer-cols">
+          <div className="footer-brand">
+            <img className="logo" src="/logo/ibc-blanco.png" alt={g.name} width={806} height={284} />
             <p>{g.footer}</p>
-            <p>{[g.address, g.phone, g.email].filter(Boolean).join(" · ")}</p>
+            <ul className="socials">
+              {socials.map(([n, u, Icon]) => (
+                <li key={n}><a href={safeUrl(u)} target="_blank" rel="noopener noreferrer" aria-label={n} title={n}>{Icon ? <Icon size={19} /> : n}</a></li>
+              ))}
+            </ul>
           </div>
           <div>
-            <h2>Enlaces</h2>
-            {links.map(([to, label]) => <Link key={to} to={to}>{label}</Link>)}
+            <h3>Enlaces</h3>
+            <div className="footer-links">{links.map(([to, label]) => <Link key={to} to={to}>{label}</Link>)}</div>
           </div>
           <div>
-            <h2>Síguenos</h2>
-            {([["Facebook", g.facebook], ["Instagram", g.instagram], ["YouTube", g.youtube], ["X", g.x]] as const)
-              .filter(([, u]) => safeUrl(u))
-              .map(([n, u]) => <a key={n} href={safeUrl(u)} target="_blank" rel="noopener noreferrer">{n}</a>)}
-            <Link to="/panel">Acceso del equipo</Link>
+            <h3>Contacto</h3>
+            <ul className="contact">
+              <li><MapPin size={17} />{g.address}</li>
+              <li><Clock size={17} />{g.service_times}</li>
+              {g.phone && <li><Phone size={17} /><a href={`tel:${g.phone.replace(/[^+\d]/g, "")}`}>{g.phone}</a></li>}
+              {g.email && <li><Mail size={17} /><a href={`mailto:${g.email}`}>{g.email}</a></li>}
+            </ul>
           </div>
+        </div>
+        <div className="wrap footer-base">
+          <span>© {year} {g.name} de {g.city}. Todos los derechos reservados.</span>
+          <Link to="/panel">Acceso del equipo</Link>
         </div>
       </footer>
       <nav className="tabbar" aria-label="Accesos rápidos">
