@@ -20,14 +20,22 @@ export const PostCard = ({ post, ministries }: { post: Row; ministries: Row[] })
   );
 };
 
-export const EventCard = ({ event }: { event: Row }) => (
-  <article className="card">
-    {event.image_url && <img src={event.image_url} alt="" loading="lazy" />}
-    <div className="card-body">
-      <span className="pill">{fecha(event.starts_at, true)}</span>
-      <h3>{event.title}</h3>
-      <p>{event.description}</p>
-      {event.location && <span className="meta">📍 {event.location}</span>}
-    </div>
-  </article>
-);
+export const EventCard = ({ event }: { event: Row }) => {
+  const at = new Date(event.starts_at);
+  const part = (o: Intl.DateTimeFormatOptions) => at.toLocaleDateString("es-PE", o).replace(".", "");
+  return (
+    <article className="card event">
+      {event.image_url && <img src={event.image_url} alt="" loading="lazy" />}
+      <div className="event-row">
+        <time className="date-chip" dateTime={event.starts_at} aria-label={fecha(event.starts_at, true)}>
+          <span>{part({ weekday: "short" })}</span><b>{part({ day: "2-digit" })}</b><span>{part({ month: "short" })}</span>
+        </time>
+        <div>
+          <h3>{event.title}</h3>
+          <span className="meta">{at.toLocaleTimeString("es-PE", { hour: "numeric", minute: "2-digit" })}{event.location ? ` · ${event.location}` : ""}</span>
+          {event.description && <p>{event.description}</p>}
+        </div>
+      </div>
+    </article>
+  );
+};

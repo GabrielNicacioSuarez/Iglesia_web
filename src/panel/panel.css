@@ -181,3 +181,17 @@ a.stat:hover, .poster:hover { transform: translateY(-3px); border-color: var(--a
   .side-foot { padding-top: 8px; }
   .side-foot > * { padding-block: 8px; }
 }
+
+/* Celular: la barra superior cabe completa y las tablas pasan a ser tarjetas */
+@media (max-width: 700px) {
+  .topbar .spacer { display: none; }
+  .panel form.search { flex: 1 1 0; width: auto; }
+  .topbar .user { flex-shrink: 0; min-width: 0; }
+  .panel .table-wrap { background: none; border: 0; overflow: visible; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .panel table, .panel tbody, .panel tr, .panel td { display: block; width: 100%; }
+  .panel thead { display: none; }
+  .panel tr { background: var(--glass); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; margin-bottom: 12px; }
+  .panel td { border: 0; padding: 4px 0; overflow-wrap: anywhere; }
+  .panel td.right { display: flex; flex-wrap: wrap; gap: 8px; text-align: left; white-space: normal; padding-top: 10px; }
+  .panel td .actions > * { flex: 1 1 100%; }
+}

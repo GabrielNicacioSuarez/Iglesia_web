@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { ArrowRight, BookOpen, CalendarDays, Heart, Users } from "lucide-react";
 import { safeUrl, useRows } from "@/lib/db";
 import { useSettings } from "@/lib/settings";
 import { EventCard, PostCard, upcoming } from "./cards";
@@ -28,6 +29,8 @@ export default function Home() {
   const shownGroups = groups.filter((g) => g.visible);
   const shownTestimonials = testimonials.filter((t) => t.active);
   const i = s.inicio;
+  const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Lima", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
+  const greeting = hour < 12 ? "Buenos días" : hour < 19 ? "Buenas tardes" : "Buenas noches";
 
   const blocks: Record<string, ReactNode> = {
     valores: (
@@ -127,20 +130,29 @@ export default function Home() {
 
   return (
     <>
-      <section className="wrap hero">
-        <div>
-          <p className="eyebrow">{i.eyebrow}</p>
-          <h1>{i.title} <em className="mark">{i.highlight}</em></h1>
-          <p className="lead">{i.lead}</p>
-          <div className="actions">
-            <Link className="btn btn-primary" to="/quienes-somos">Conócenos</Link>
-            <a className="btn" href={safeUrl(s.general.youtube)} target="_blank" rel="noopener noreferrer">Ver transmisión</a>
+      <section className="wrap home-top">
+        <div className="hero" style={{ backgroundImage: `url("${i.image}")` }}>
+          <div className="hero-text">
+            <p className="eyebrow">{greeting} · {i.eyebrow}</p>
+            <h1>{i.title} <em className="mark">{i.highlight}</em></h1>
+            <p className="lead">{i.lead}</p>
+            <div className="actions">
+              <Link className="btn btn-primary" to="/quienes-somos">Conócenos <ArrowRight size={18} /></Link>
+              <a className="btn" href={safeUrl(s.general.youtube)} target="_blank" rel="noopener noreferrer">Ver transmisión</a>
+            </div>
+          </div>
+        </div>
+        <nav className="quick" aria-label="Secciones">
+          {([["/ministerios", "Ministerios", Users], ["/eventos", "Eventos", CalendarDays], ["/blog", "Publicaciones", BookOpen], ["/contacto", "Oración", Heart]] as const)
+            .map(([to, label, Icon]) => <Link key={to} to={to}><Icon size={26} /><span>{label}</span></Link>)}
+        </nav>
+        <div className="welcome">
+          <div className="visit">
+            <h2>{i.card_title}</h2>
+            <p>{s.general.service_times}<br />{s.general.address}</p>
+            <Link className="round" to="/contacto" aria-label="Escríbenos"><ArrowRight size={22} /></Link>
           </div>
           <blockquote className="verse">{i.verse}<cite>{i.verse_ref}</cite></blockquote>
-        </div>
-        <div className="hero-media">
-          <img src={i.image} alt={s.general.name} />
-          <div className="hero-card"><strong>{i.card_title}</strong>{s.general.service_times} · {s.general.address}</div>
         </div>
       </section>
       {s.diseno.sections.filter((x) => x.visible).map((x) => <div key={x.key}>{blocks[x.key]}</div>)}

@@ -6,10 +6,12 @@ import { useSettings } from "@/lib/settings";
 import { EventCard, PostCard, upcoming } from "./cards";
 
 const Head = ({ eyebrow, title, lead }: { eyebrow: string; title: string; lead?: string }) => (
-  <div className="wrap page-head">
-    <p className="eyebrow">{eyebrow}</p>
-    <h1>{title}</h1>
-    {lead && <p className="lead">{lead}</p>}
+  <div className="page-head">
+    <div className="wrap">
+      <p className="eyebrow">{eyebrow}</p>
+      <h1>{title}</h1>
+      {lead && <p className="lead">{lead}</p>}
+    </div>
   </div>
 );
 
