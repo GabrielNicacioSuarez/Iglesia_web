@@ -23,6 +23,25 @@ export function Login() {
   const [register, setRegister] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState(""); // correo que falta confirmar
+
+  const sendCode = async (email: string) => {
+    const { error } = await db.auth.resend({ type: "signup", email });
+    setMessage(error ? "No se pudo enviar el código. Espera un minuto y vuelve a pedirlo." : "Te enviamos un código. Revisa también la carpeta de spam.");
+  };
+
+  const verify = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const token = String(new FormData(e.currentTarget).get("code")).trim();
+    setBusy(true);
+    const { data, error } = await db.auth.verifyOtp({ email: pending, token, type: "signup" });
+    setBusy(false);
+    if (error) return setMessage("Código incorrecto o vencido. Puedes pedir otro.");
+    if (data.session) return window.location.reload();
+    setPending("");
+    setRegister(false);
+    setMessage("Correo confirmado. Ya puedes ingresar.");
+  };
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -33,14 +52,43 @@ export function Login() {
       ? await db.auth.signUp({ email, password, options: { data: { displayName: full_name } } })
       : await db.auth.signInWithPassword({ email, password });
     setBusy(false);
+    // Con la verificación activada, crear la cuenta no inicia sesión hasta confirmar el correo.
+    if (register && (error as { code?: string } | null)?.code === "session_not_found") {
+      setPending(email);
+      return setMessage("Te enviamos un código. Revisa también la carpeta de spam.");
+    }
+    if ((error as { code?: string } | null)?.code === "email_not_confirmed") {
+      setPending(email);
+      return sendCode(email);
+    }
     if (error) return setMessage(register ? error.message : "Correo o contraseña incorrectos.");
     // Neon Auth no avisa del cambio de sesión en la misma pestaña: se recarga el panel.
     window.location.reload();
   };
 
+  const logo = <img className="logo logo-auth" src="/logo/ibc.png" alt="Iglesia Bautista Central" width={806} height={284} />;
+
+  if (pending) return (
+    <div className="auth">
+      {logo}
+      <p className="eyebrow">Confirma tu correo</p>
+      <h2 style={{ marginBottom: 12 }}>Escribe el código</h2>
+      <p style={{ marginBottom: 20 }}>Lo enviamos a <strong>{pending}</strong>. Vence en 5 minutos.</p>
+      <form className="form" onSubmit={verify}>
+        <label className="field">Código<input name="code" required inputMode="numeric" autoComplete="one-time-code" maxLength={10} autoFocus /></label>
+        {message && <p className="note" role="status">{message}</p>}
+        <button className="btn btn-primary" disabled={busy}>{busy ? "Espera…" : "Confirmar"}</button>
+      </form>
+      <div className="actions" style={{ marginTop: 18, justifyContent: "space-between" }}>
+        <button className="btn btn-sm" onClick={() => sendCode(pending)}>Enviar otro código</button>
+        <button className="btn btn-sm" onClick={() => { setPending(""); setMessage(""); }}>Volver</button>
+      </div>
+    </div>
+  );
+
   return (
     <div className="auth">
-      <img className="logo logo-auth" src="/logo/ibc.png" alt="Iglesia Bautista Central" width={806} height={284} />
+      {logo}
       <p className="eyebrow">Equipo de la iglesia</p>
       <h2 style={{ marginBottom: 20 }}>{register ? "Crear cuenta" : "Ingresar al panel"}</h2>
       {!configured && <p className="note">Falta configurar Neon (archivo .env). Revisa el README.</p>}
