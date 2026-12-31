@@ -4,7 +4,7 @@ Sitio web y panel de administración. React + TypeScript + Vite. Base de datos, 
 
 ## Puesta en marcha
 
-1. **Base de datos.** En un proyecto de Neon con Neon Auth y Data API activados, ejecuta `neon/schema.sql` y luego `neon/002_panel.sql`.
+1. **Base de datos.** En un proyecto de Neon con Neon Auth y Data API activados, ejecuta `neon/schema.sql` y después `neon/002_panel.sql` y `neon/003_seguridad.sql`.
 2. **Archivos.** Crea el bucket `archivos` (lectura pública) y despliega `neon/subir/index.mjs` como Neon Function `subir`.
 3. **Variables.** Copia `.env.example` como `.env`.
 4. **Ejecutar.** `npm install` y `npm run dev` (http://localhost:8080).

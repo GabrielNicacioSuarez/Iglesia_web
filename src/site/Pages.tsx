@@ -204,7 +204,7 @@ export function Contact() {
     e.preventDefault();
     const form = e.currentTarget;
     const parsed = contactSchema.safeParse(Object.fromEntries(new FormData(form)));
-    if (!parsed.success) return setStatus(parsed.error.errors[0].message);
+    if (!parsed.success) return setStatus(parsed.error.issues[0].message);
     setBusy(true);
     const { error } = await db.from("contacts").insert(parsed.data as never);
     setBusy(false);
