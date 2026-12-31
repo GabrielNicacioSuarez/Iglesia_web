@@ -167,3 +167,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .78rem; }
   .pastor, .trust { padding: 28px 22px; gap: 28px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+.logo { height: 56px; width: auto; }
+.logo-auth { height: 72px; margin: 0 auto 22px; }
+@media (max-width: 480px) { .header .logo { height: 46px; } }

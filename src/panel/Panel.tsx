@@ -3,7 +3,7 @@ import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Bell, BookOpen, CalendarDays, ChartColumn, FileDown, FileText, History as HistoryIcon, Home, LayoutDashboard, LogOut, Mail, Megaphone,
-  Menu, MessageSquareQuote, Newspaper, Palette, Search, ShieldCheck, Tag, UserCog, Users as UsersIcon, UsersRound,
+  Menu, MessageSquareQuote, Moon, Newspaper, Palette, Search, Sun, ChevronDown, ShieldCheck, Tag, UserCog, Users as UsersIcon, UsersRound,
 } from "lucide-react";
 import { db } from "@/lib/db";
 import { useSettings } from "@/lib/settings";
@@ -41,6 +41,19 @@ const MENU: Item[] = [
   { path: "etiquetas", group: "Sitio web", label: "Etiquetas", icon: Tag, roles: ["admin", "editor"] },
 ];
 
+function useTheme() {
+  const [theme, setTheme] = useState<"dark" | "light">(() => {
+    try { return localStorage.getItem("ibc-panel-tema") === "light" ? "light" : "dark"; } catch { return "dark"; }
+  });
+  // Se marca en <html> para que también lo tomen los menús desplegables.
+  useEffect(() => {
+    document.documentElement.dataset.panel = theme;
+    try { localStorage.setItem("ibc-panel-tema", theme); } catch { /* navegación privada */ }
+    return () => { delete document.documentElement.dataset.panel; };
+  }, [theme]);
+  return [theme, () => setTheme(theme === "dark" ? "light" : "dark")] as const;
+}
+
 type Profile = { role: Role; full_name: string | null; ministry_id: string | null };
 
 function Shell({ profile, userId, email, logout }: { profile: Profile; userId: string; email: string; logout: () => void }) {
@@ -50,35 +63,44 @@ function Shell({ profile, userId, email, logout }: { profile: Profile; userId: s
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
+  const [theme, toggleTheme] = useTheme();
+  const [folded, setFolded] = useState<Record<string, boolean>>({ "Sitio web": true });
   const menu = MENU.filter((m) => m.roles.includes(role));
   const requests = (useAccounts(role === "admin").data ?? []).filter((a) => a.role === "pendiente").length;
   const found = q ? menu.filter((m) => m.label.toLowerCase().includes(q.toLowerCase())) : [];
   const name = profile.full_name || email;
+  const current = menu.find((m) => pathname === `/panel/${m.path}`.replace(/\/$/, ""))?.group;
   useEffect(() => { setOpen(false); setQ(""); }, [pathname]);
+  // El grupo de la sección abierta siempre se muestra.
+  useEffect(() => { if (current) setFolded((f) => ({ ...f, [current]: false })); }, [current]);
 
   return (
     <AuthContext.Provider value={{ role, userId, email, name: profile.full_name ?? "", ministryId: profile.ministry_id }}>
       <div className="panel">
         <aside className={`side glass ${open ? "open" : ""}`}>
-          <div className="brand">
-            <span className="brand-mark">{settings.general.short_name}</span>
-            <span><strong>Panel</strong><small>{ROLES[role].label}</small></span>
+          <div className="side-head">
+            <img className="logo" src={theme === "dark" ? "/logo/ibc-blanco.png" : "/logo/ibc.png"} alt={settings.general.name} width={806} height={284} />
+            <span className="role-tag">{ROLES[role].label}</span>
           </div>
           <nav>
             {[...new Set(menu.map((m) => m.group))].map((g) => (
-              <div key={g}>
-                <p>{g}</p>
-                {menu.filter((m) => m.group === g).map((m) => (
+              <div key={g} className="nav-group">
+                <button type="button" aria-expanded={!folded[g]} onClick={() => setFolded((f) => ({ ...f, [g]: !f[g] }))}>
+                  {g}<ChevronDown size={14} />
+                </button>
+                {!folded[g] && menu.filter((m) => m.group === g).map((m) => (
                   <NavLink key={m.path} to={`/panel/${m.path}`} end={!m.path}>
-                    <m.icon size={17} />{m.label}
+                    <m.icon size={18} />{m.label}
                     {m.path === "usuarios" && requests > 0 && <span className="count">{requests}</span>}
                   </NavLink>
                 ))}
               </div>
             ))}
           </nav>
-          <Link to="/"><Home size={17} />Ver el sitio</Link>
-          <button onClick={logout}><LogOut size={17} />Cerrar sesión</button>
+          <div className="side-foot">
+            <Link to="/"><Home size={17} />Ver el sitio</Link>
+            <button onClick={logout}><LogOut size={17} />Salir</button>
+          </div>
         </aside>
 
         <div className="shell">
@@ -90,6 +112,9 @@ function Shell({ profile, userId, email, logout }: { profile: Profile; userId: s
               {found.length > 0 && <ul>{found.map((m) => <li key={m.path}><Link to={`/panel/${m.path}`} onClick={() => setQ("")}><m.icon size={15} />{m.label}</Link></li>)}</ul>}
             </form>
             <span className="spacer" />
+            <button className="icon-btn" onClick={toggleTheme} aria-label={theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}>
+              {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
             {role === "admin" && (
               <Link className="icon-btn" to="/panel/usuarios" aria-label={`Solicitudes de acceso: ${requests}`}>
                 <Bell size={18} />{requests > 0 && <span className="count">{requests}</span>}
