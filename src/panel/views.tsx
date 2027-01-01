@@ -7,6 +7,7 @@ import { applyTheme } from "@/site/Layout";
 import { Field, FieldInput } from "./fields";
 import { ENTITIES } from "./entities";
 import { useAuth } from "./auth";
+import { purgeContact } from "./purge";
 import { ACTIONS, itemName, TABLES, useAudit } from "./data";
 import { cuando, dia, hace, hora } from "./time";
 import Select from "./Select";
@@ -100,6 +101,7 @@ export function Messages() {
             <button className="btn btn-sm" onClick={() => run(db.from("contacts").update({ read: !m.read } as never).eq("id", m.id))}>{m.read ? "Marcar sin leer" : "Marcar leído"}</button>
             <button className="btn btn-sm" onClick={() => run(db.from("contacts").update({ archived: !m.archived } as never).eq("id", m.id))}>{m.archived ? "Restaurar" : "Archivar"}</button>
             <button className="btn btn-sm btn-danger" onClick={() => confirm("¿Eliminar este mensaje?") && run(db.from("contacts").delete().eq("id", m.id))}>Eliminar</button>
+            {role === "admin" && <button className="btn btn-sm btn-danger" onClick={async () => (await purgeContact(m.id)) && qc.invalidateQueries()}>Eliminar definitivamente</button>}
           </div>}
         </article>
       ))}
@@ -236,7 +238,12 @@ export function History() {
                   )}
                 </div>
                 {e.reverted_at ? <span className="status">deshecho · {cuando(e.reverted_at)}</span>
-                  : role === "admin" ? <button className="btn btn-sm" onClick={() => undo(e)}>Deshacer</button> : <span />}
+                  : role !== "admin" ? <span /> : (
+                  <div className="actions">
+                    <button className="btn btn-sm" onClick={() => undo(e)}>Deshacer</button>
+                    {e.table_name === "contacts" && <button className="btn btn-sm btn-danger" onClick={async () => (await purgeContact(e.row_id)) && qc.invalidateQueries()}>Borrar del todo</button>}
+                  </div>
+                )}
               </div>
             ))}
           </div>
