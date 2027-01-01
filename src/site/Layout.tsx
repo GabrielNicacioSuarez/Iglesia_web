@@ -131,6 +131,7 @@ export default function Layout() {
         </div>
         <div className="wrap footer-base">
           <span>© {year} {g.name} de {g.city}. Todos los derechos reservados.</span>
+          <Link to="/privacidad">Aviso de privacidad</Link>
           <Link to="/panel">Acceso del equipo</Link>
         </div>
       </footer>

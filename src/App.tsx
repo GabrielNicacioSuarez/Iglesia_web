@@ -6,6 +6,8 @@ import Layout from "./site/Layout";
 import Home from "./site/Home";
 import { About, Blog, Contact, CustomPage, Downloads, Events, Ministries, Ministry, NotFound, Post } from "./site/Pages";
 
+import Privacy from "./site/Privacy";
+
 const Panel = lazy(() => import("./panel/Panel"));
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30_000 } } });
 
@@ -25,6 +27,7 @@ const App = () => (
             <Route path="/eventos" element={<Events />} />
             <Route path="/descargas" element={<Downloads />} />
             <Route path="/contacto" element={<Contact />} />
+            <Route path="/privacidad" element={<Privacy />} />
             <Route path="/p/:slug" element={<CustomPage />} />
             <Route path="*" element={<NotFound />} />
           </Route>

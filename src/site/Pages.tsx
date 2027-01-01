@@ -205,6 +205,7 @@ export function Contact() {
   const send = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
+    if (!new FormData(form).has("consent")) return setStatus("Para enviar tu mensaje, marca la casilla de consentimiento.");
     const parsed = contactSchema.safeParse(Object.fromEntries(new FormData(form)));
     if (!parsed.success) return setStatus(parsed.error.issues[0].message);
     setBusy(true);
@@ -223,6 +224,10 @@ export function Contact() {
           <label className="field">Nombre<input name="name" maxLength={100} autoComplete="name" /></label>
           <label className="field">Correo<input name="email" type="email" maxLength={255} autoComplete="email" /></label>
           <label className="field">Mensaje<textarea name="message" maxLength={2000} rows={5} /></label>
+          <label className="check consent">
+            <input type="checkbox" name="consent" />
+            <span>Acepto que la iglesia use mis datos para responderme, incluido lo que mi mensaje revele sobre mis creencias, según el <Link to="/privacidad">aviso de privacidad</Link>.</span>
+          </label>
           {status && <p className="note" role="status">{status}</p>}
           <button className="btn btn-primary" disabled={busy}>{busy ? "Enviando…" : "Enviar mensaje"}</button>
         </form>

@@ -139,6 +139,7 @@ export function Login() {
         <label className="field">Correo<input name="email" type="email" required autoComplete="email" /></label>
         <label className="field">Contraseña<input name="password" type="password" required minLength={8} autoComplete={register ? "new-password" : "current-password"} /></label>
         {message && <p className="note" role="status">{message}</p>}
+        {register && <label className="check"><input type="checkbox" required /><span>Acepto el <a href="/privacidad" target="_blank" rel="noreferrer">aviso de privacidad</a>.</span></label>}
         <button className="btn btn-primary" disabled={busy}>{busy ? "Espera…" : register ? "Crear cuenta" : "Ingresar"}</button>
       </form>
       {!register && <p style={{ marginTop: 14 }}><button type="button" className="link" onClick={() => { setReset(""); setMessage(""); }}>¿Olvidaste tu contraseña?</button></p>}
