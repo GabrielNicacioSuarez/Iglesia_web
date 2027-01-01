@@ -168,3 +168,9 @@
   .tabbar a.active { background: var(--blue); color: var(--accent); }
 }
 @media (max-width: 360px) { .tabbar { left: 6px; right: 6px; padding-inline: 2px; } .tabbar a, .tabbar button { font-size: .54rem; } }
+
+/* Consentimiento y aviso de privacidad */
+.site .consent { align-items: flex-start; font-size: .88rem; }
+.site .consent input { flex-shrink: 0; margin-top: 2px; }
+.site .consent a, .site .legal a { text-decoration: underline; }
+.site .legal h2 { font-size: 1.5rem; margin: 30px 0 12px; }
