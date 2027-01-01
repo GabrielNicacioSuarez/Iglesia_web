@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  Bell, BookOpen, CalendarDays, ChartColumn, FileDown, FileText, History as HistoryIcon, Home, LayoutDashboard, LogOut, Mail, Megaphone,
+  Bell, BookOpen, CalendarDays, ChartColumn, DatabaseBackup, FileDown, FileText, History as HistoryIcon, Home, LayoutDashboard, LogOut, Mail, Megaphone,
   Menu, MessageSquareQuote, Moon, Newspaper, Palette, Search, Sun, ChevronDown, ShieldCheck, Tag, UserCog, Users as UsersIcon, UsersRound,
 } from "lucide-react";
 import { db } from "@/lib/db";
@@ -10,6 +10,7 @@ import { useSettings } from "@/lib/settings";
 import { applyTheme } from "@/site/Layout";
 import { AuthContext, Login, useSession } from "./auth";
 import { ENTITIES } from "./entities";
+import Backup from "./Backup";
 import { Role, ROLES, TEAM } from "./roles";
 import { useAccounts } from "./data";
 import Crud from "./Crud";
@@ -32,6 +33,7 @@ const MENU: Item[] = [
   { path: "mensajes", group: "Control", label: "Mensajes", icon: Mail, roles: ["admin", "pastor", "moderador", "secretaria"], view: <Messages /> },
   { path: "usuarios", group: "Control", label: "Usuarios", icon: UserCog, roles: ["admin"], view: <Users /> },
   { path: "historial", group: "Control", label: "Historial", icon: HistoryIcon, roles: BOSS, view: <History /> },
+  { path: "copias", group: "Control", label: "Copias", icon: DatabaseBackup, roles: ["admin"], view: <Backup /> },
   { path: "diseno", group: "Sitio web", label: "Diseño", icon: Palette, roles: ["admin", "editor"], view: <Design /> },
   { path: "paginas", group: "Sitio web", label: "Páginas", icon: FileText, roles: ["admin", "editor"] },
   { path: "historia", group: "Sitio web", label: "Historia", icon: BookOpen, roles: ["admin", "editor"] },

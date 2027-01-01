@@ -4,7 +4,7 @@ Sitio web y panel de administración. React + TypeScript + Vite. Base de datos, 
 
 ## Puesta en marcha
 
-1. **Base de datos.** En un proyecto de Neon con Neon Auth y Data API activados, ejecuta `neon/schema.sql` y después `neon/002_panel.sql` y `neon/003_seguridad.sql`.
+1. **Base de datos.** En un proyecto de Neon con Neon Auth y Data API activados, ejecuta `neon/schema.sql` y después `neon/002_panel.sql`, `neon/003_seguridad.sql` y `neon/004_borrado.sql`.
 2. **Archivos.** Crea el bucket `archivos` (lectura pública) y despliega `neon/subir/index.mjs` como Neon Function `subir`.
 3. **Variables.** Copia `.env.example` como `.env`.
 4. **Ejecutar.** `npm install` y `npm run dev` (http://localhost:8080).
@@ -17,6 +17,12 @@ Sitio web y panel de administración. React + TypeScript + Vite. Base de datos, 
    Los demás usuarios se aprueban desde Panel → Usuarios.
 
 La carpeta `supabase/` es la versión anterior; ya no se usa.
+
+## Copias de seguridad y borrado de datos
+
+- **Copias:** Panel → Copias (solo admin) descarga el contenido del sitio en un archivo y permite restaurarlo. No incluye mensajes, cuentas ni las fotos subidas.
+- **Neon:** en el plan gratuito actual la base solo se puede retroceder unas 6 horas, y no hay copias automáticas programadas.
+- **Pedidos de eliminación:** en Panel → Mensajes, «Eliminar definitivamente» borra el mensaje y sus copias del historial. Si ya se había borrado, usa «Borrar del todo» en Historial.
 
 ## Roles
 
