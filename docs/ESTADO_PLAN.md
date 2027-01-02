@@ -11,11 +11,12 @@
 - TypeScript estricto, pruebas, CI, Dependabot, copia diaria opcional.
 - Paginación, imágenes más livianas, SEO básico, accesibilidad.
 
-## Falta aplicar en producción
+## Aplicar en producción
 
-- [ ] Ejecutar `neon/005_endurecimiento.sql`.
-- [ ] Desplegar la función `subirsegura` y, cuando funcione, retirar `subir`.
-- [ ] Fusionar el Pull Request (solo después de los dos anteriores).
+- [x] Ejecutar `neon/005_endurecimiento.sql` (hecho el 1 de enero de 2027; respaldo previo en la rama `respaldo-antes-005`).
+- [x] Desplegar la función `subirsegura` (1 de enero de 2027).
+- [ ] Cuando la web nueva funcione, retirar la función `subir`.
+- [ ] Fusionar el Pull Request (ya se puede).
 
 ## Depende de la iglesia o del equipo
 
