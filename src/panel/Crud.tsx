@@ -2,6 +2,8 @@ import { FormEvent, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { db, Row, slugify, useRows } from "@/lib/db";
+import { errorText } from "@/lib/errors";
+import { formError } from "@/lib/validate";
 import { useSettings } from "@/lib/settings";
 import { Entity } from "./entities";
 import { FieldInput } from "./fields";
@@ -28,8 +30,8 @@ export default function Crud({ entity }: { entity: Entity }) {
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
-    const missing = fields.find((f) => f.required && !form![f.name]);
-    if (missing) return toast.error(`Falta completar: ${missing.label}`);
+    const problem = formError(fields, form!);
+    if (problem) return toast.error(problem);
     const values: Row = {};
     fields.forEach((f) => { if (form![f.name] !== undefined) values[f.name] = form![f.name]; });
     if (role === "lider") values.ministry_id = ministryId;
@@ -39,11 +41,17 @@ export default function Crud({ entity }: { entity: Entity }) {
       values.slug = s;
     }
     setBusy(true);
-    const res = form!.id
-      ? await db.from(entity.table).update(values as never).eq("id", form!.id).select()
-      : await db.from(entity.table).insert(values as never).select();
-    setBusy(false);
-    if (res.error) return toast.error(res.error.message);
+    let res;
+    try {
+      res = form!.id
+        ? await db.from(entity.table).update(values as never).eq("id", form!.id).select()
+        : await db.from(entity.table).insert(values as never).select();
+    } catch (e) {
+      return toast.error(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+    if (res.error) return toast.error(errorText(res.error));
     if (!res.data?.length) return toast.error("No tienes permiso para este cambio");
     toast.success((res.data[0] as Row).status === "revision" ? "Guardado y enviado a revisión" : "Guardado");
     setForm(null);
@@ -53,7 +61,7 @@ export default function Crud({ entity }: { entity: Entity }) {
   const remove = async (row: Row) => {
     if (!confirm(`¿Eliminar «${row[entity.nameKey]}»? El administrador puede recuperarlo desde el Historial.`)) return;
     const { data: gone, error } = await db.from(entity.table).delete().eq("id", row.id).select();
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(errorText(error));
     if (!gone?.length) return toast.error("No tienes permiso para eliminarlo");
     toast.success("Eliminado");
     qc.invalidateQueries({ queryKey: [entity.table] });
@@ -87,7 +95,7 @@ export default function Crud({ entity }: { entity: Entity }) {
           )}
         </div>
       </div>
-      {error && <p className="note">No se pudo cargar: {error.message}</p>}
+      {error && <p className="note" role="alert">{errorText(error, "No se pudo cargar")}</p>}
       <div className="table-wrap">
         <table>
           <thead><tr><th>Nombre</th><th>Estado</th><th>Creado</th><th /></tr></thead>

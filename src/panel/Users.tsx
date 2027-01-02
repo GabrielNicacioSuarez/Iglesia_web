@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Check, X } from "lucide-react";
 import { db, useRows } from "@/lib/db";
+import { errorText } from "@/lib/errors";
 import { useAuth } from "./auth";
 import { Account, useAccounts } from "./data";
 import { ROLES, Role } from "./roles";
@@ -15,7 +16,7 @@ function useSetRole() {
   const qc = useQueryClient();
   return async (id: string, role: string, ministry: string | null) => {
     const { error } = await db.rpc("set_role" as never, { target: id, new_role: role, ministry } as never);
-    if (error) toast.error(error.message);
+    if (error) toast.error(errorText(error));
     else toast.success("Cuenta actualizada");
     qc.invalidateQueries({ queryKey: ["accounts"] });
     qc.invalidateQueries({ queryKey: ["audit_log"] });
@@ -62,7 +63,7 @@ export default function Users() {
     <>
       <h1>Usuarios</h1>
       <h3 className="section-title">Solicitudes de acceso <span className="count">{pending.length}</span></h3>
-      {error && <p className="note">No se pudo cargar: {(error as Error).message}</p>}
+      {error && <p className="note">{errorText(error, "No se pudo cargar")}</p>}
       {!pending.length && <p className="empty">{isLoading ? "Cargando…" : "No hay solicitudes por revisar."}</p>}
       {pending.map((a) => <Request key={a.id} a={a} />)}
 

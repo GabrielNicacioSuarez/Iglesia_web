@@ -26,7 +26,7 @@ const visible: Field = { name: "visible", label: "Visible en el sitio", type: "b
 const slug: Field = { name: "slug", label: "Dirección web (slug)", help: "Déjalo vacío para generarlo solo." };
 
 const all = (roles: Role[]) => ({ create: roles, edit: roles, remove: roles, workflow: true });
-const content = { create: ["admin", "editor"] as Role[], edit: ["admin", "editor", "moderador"] as Role[], remove: ["admin", "editor"] as Role[] };
+const content = { create: ["admin", "editor"] as Role[], edit: ["admin", "editor"] as Role[], remove: ["admin", "editor"] as Role[] };
 const adminOnly = { create: ["admin"] as Role[], edit: ["admin"] as Role[], remove: ["admin"] as Role[] };
 
 export const ENTITIES: Record<string, Entity> = {
@@ -72,7 +72,7 @@ export const ENTITIES: Record<string, Entity> = {
   },
   descargas: {
     table: "downloads", title: "Descargas", one: "documento", nameKey: "title", order: [["created_at", false]],
-    create: ["admin", "editor", "secretaria"], edit: ["admin", "editor", "moderador", "secretaria"], remove: ["admin", "editor", "secretaria"],
+    create: ["admin", "editor", "secretaria"], edit: ["admin", "editor", "secretaria"], remove: ["admin", "editor", "secretaria"],
     defaults: { type: "boletin", visible: true },
     fields: [
       { name: "title", label: "Título", required: true },

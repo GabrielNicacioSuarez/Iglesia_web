@@ -7,7 +7,7 @@ export default function Bars({ data, unit, height = 180 }: { data: { label: stri
       <small className="muted">Máximo: {max} {unit}</small>
       <div className="bars" style={{ height }}>
         {data.map((d, i) => (
-          <div key={i} className="bar" tabIndex={0} aria-label={`${d.label}: ${d.value} ${unit}`}>
+          <div key={i} className="bar" role="img" tabIndex={0} aria-label={`${d.label}: ${d.value} ${unit}`}>
             <i style={{ height: `${(d.value / max) * 100}%` }} />
             <span className="tip">{d.label}<b>{d.value} {unit}</b></span>
           </div>

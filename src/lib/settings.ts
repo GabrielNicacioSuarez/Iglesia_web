@@ -83,6 +83,7 @@ export function useSettings() {
       return data;
     },
   });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const merged: any = {};
   for (const [k, v] of Object.entries(DEFAULTS))
     merged[k] = { ...v, ...(q.data?.find((r) => r.key === k)?.value ?? {}) };
