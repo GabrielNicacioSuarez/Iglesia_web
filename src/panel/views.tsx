@@ -7,6 +7,8 @@ import { applyTheme } from "@/site/Layout";
 import { Field, FieldInput } from "./fields";
 import { ENTITIES } from "./entities";
 import { useAuth } from "./auth";
+import { errorText } from "@/lib/errors";
+import { formError } from "@/lib/validate";
 import { purgeContact } from "./purge";
 import { ACTIONS, itemName, TABLES, useAudit } from "./data";
 import { cuando, dia, hace, hora } from "./time";
@@ -35,7 +37,7 @@ export function Review() {
     } else review_note = null;
     const table = ENTITIES[key].table;
     const { error } = await db.from(table).update({ status, review_note } as never).eq("id", row.id);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(errorText(error));
     toast.success(status === "publicado" ? "Aprobado y publicado" : "Estado actualizado");
     qc.invalidateQueries({ queryKey: [table] });
   };
@@ -74,37 +76,41 @@ export function Review() {
   );
 }
 
+const CAN_MANAGE_MESSAGES = ["admin", "moderador", "secretaria"];
+const PAGE = 50;
+
 export function Messages() {
   const { role } = useAuth();
-  const { data = [] } = useRows("contacts");
   const qc = useQueryClient();
   const [archived, setArchived] = useState(false);
-  const run = async (query: PromiseLike<{ error: any }>) => {
+  const [limit, setLimit] = useState(PAGE);
+  const { data = [], error: loadError } = useRows("contacts", [["created_at", false]], { limit, eq: ["archived", archived] });
+  const run = async (query: PromiseLike<{ error: unknown }>) => {
     const { error } = await query;
-    if (error) toast.error(error.message);
+    if (error) toast.error(errorText(error));
     qc.invalidateQueries({ queryKey: ["contacts"] });
   };
-  const list = data.filter((m) => m.archived === archived);
   return (
     <>
       <div className="heading">
         <h1>Mensajes</h1>
-        <button className="btn btn-sm" onClick={() => setArchived(!archived)}>{archived ? "Ver recibidos" : "Ver archivados"}</button>
+        <button className="btn btn-sm" onClick={() => { setArchived(!archived); setLimit(PAGE); }}>{archived ? "Ver recibidos" : "Ver archivados"}</button>
       </div>
-      {!list.length && <p className="empty">No hay mensajes.</p>}
-      {list.map((m) => (
+      {loadError && <p className="note" role="alert">{errorText(loadError, "No se pudo cargar")}</p>}
+      {!data.length && !loadError && <p className="empty">No hay mensajes.</p>}
+      {data.map((m) => (
         <article className="box" key={m.id}>
           <h3>{m.name} {!m.read && <span className="status status-revision">nuevo</span>}</h3>
           <p><a href={`mailto:${encodeURIComponent(m.email)}`}>{m.email}</a> · {cuando(m.created_at)}</p>
           <p style={{ marginBlock: 10, whiteSpace: "pre-line" }}>{m.message}</p>
-          {role !== "pastor" && <div className="actions">
+          {CAN_MANAGE_MESSAGES.includes(role) && <div className="actions">
             <button className="btn btn-sm" onClick={() => run(db.from("contacts").update({ read: !m.read } as never).eq("id", m.id))}>{m.read ? "Marcar sin leer" : "Marcar leído"}</button>
             <button className="btn btn-sm" onClick={() => run(db.from("contacts").update({ archived: !m.archived } as never).eq("id", m.id))}>{m.archived ? "Restaurar" : "Archivar"}</button>
-            <button className="btn btn-sm btn-danger" onClick={() => confirm("¿Eliminar este mensaje?") && run(db.from("contacts").delete().eq("id", m.id))}>Eliminar</button>
             {role === "admin" && <button className="btn btn-sm btn-danger" onClick={async () => (await purgeContact(m.id)) && qc.invalidateQueries()}>Eliminar definitivamente</button>}
           </div>}
         </article>
       ))}
+      {data.length === limit && <button className="btn" onClick={() => setLimit(limit + PAGE)}>Ver más antiguos</button>}
     </>
   );
 }
@@ -145,10 +151,12 @@ function SettingsForm({ group, initial }: { group: (typeof GROUPS)[number]; init
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
+    const problem = formError(group.fields, value);
+    if (problem) return toast.error(problem);
     setBusy(true);
     const { error } = await db.from("site_settings").upsert({ key: group.key, value, updated_at: new Date().toISOString() } as never);
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(errorText(error));
     toast.success("Cambios publicados");
     qc.invalidateQueries({ queryKey: ["site_settings"] });
   };
@@ -194,7 +202,7 @@ export function History() {
   const undo = async (e: Row) => {
     if (!confirm("¿Deshacer este cambio? Se restaura como estaba antes. Si hubo cambios posteriores en el mismo elemento, también se pierden.")) return;
     const { error } = await db.rpc("revert_change" as never, { log_id: e.id } as never);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(errorText(error));
     toast.success("Cambio deshecho");
     qc.invalidateQueries();
   };
@@ -218,7 +226,7 @@ export function History() {
           <input type="date" aria-label="Fecha" value={day} onChange={(e) => setDay(e.target.value)} style={{ width: 170 }} />
         </div>
       </div>
-      {error && <p className="note">No se pudo cargar: {(error as Error).message}</p>}
+      {error && <p className="note" role="alert">{errorText(error, "No se pudo cargar")}</p>}
       {!list.length && <p className="empty">No hay cambios con esos filtros.</p>}
       {days.map((d) => (
         <section key={d}>
@@ -240,8 +248,9 @@ export function History() {
                 {e.reverted_at ? <span className="status">deshecho · {cuando(e.reverted_at)}</span>
                   : role !== "admin" ? <span /> : (
                   <div className="actions">
-                    <button className="btn btn-sm" onClick={() => undo(e)}>Deshacer</button>
-                    {e.table_name === "contacts" && <button className="btn btn-sm btn-danger" onClick={async () => (await purgeContact(e.row_id)) && qc.invalidateQueries()}>Borrar del todo</button>}
+                    {!(e.table_name === "contacts" && e.action === "DELETE" && !e.old_data?.message) &&
+                      <button className="btn btn-sm" onClick={() => undo(e)}>Deshacer</button>}
+                    {e.table_name === "contacts" && (e.old_data?.email || e.new_data?.email) && <button className="btn btn-sm btn-danger" onClick={async () => (await purgeContact(e.row_id)) && qc.invalidateQueries()}>Borrar del todo</button>}
                   </div>
                 )}
               </div>

@@ -174,3 +174,10 @@
 .site .consent input { flex-shrink: 0; margin-top: 2px; }
 .site .consent a, .site .legal a { text-decoration: underline; }
 .site .legal h2 { font-size: 1.5rem; margin: 30px 0 12px; }
+
+/* Campo trampa del formulario: fuera de la vista. */
+.site .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+.site .skip { position: absolute; left: -9999px; z-index: 100; padding: 10px 16px; border-radius: 10px; background: var(--accent); color: #111; font-weight: 700; }
+.site .skip:focus { left: 12px; top: 12px; }
+.site main:focus { outline: none; }

@@ -16,19 +16,40 @@ export interface Field {
   help?: string;
 }
 
+// El valor de un campo cambia según su tipo.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Value = any;
+
+/** Las fotos se achican y pasan a WebP antes de subir: pesan menos y pierden la ubicación (EXIF). */
+async function optimize(file: File): Promise<Blob> {
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return file;
+  try {
+    const img = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const scale = Math.min(1, 1920 / Math.max(img.width, img.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+    canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const out = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/webp", 0.82));
+    return out?.type === "image/webp" ? out : file;
+  } catch {
+    return file; // el servidor igual lo revisa
+  }
+}
+
 async function upload(file: File) {
   const { data } = await db.auth.getSession();
   if (!data.session) throw new Error("Tu sesión terminó, vuelve a ingresar");
+  const body = await optimize(file);
+  if (body.size > 10 * 1024 * 1024) throw new Error("El archivo supera los 10 MB");
   const res = await fetch(uploadUrl, {
     method: "POST",
-    headers: { authorization: `Bearer ${data.session.access_token}`, "content-type": "application/json" },
-    body: JSON.stringify({ type: file.type, size: file.size }),
+    headers: { authorization: `Bearer ${data.session.access_token}`, "content-type": body.type },
+    body,
   });
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error ?? "error del servidor");
-  const put = await fetch(body.upload, { method: "PUT", headers: { "content-type": file.type }, body: file });
-  if (!put.ok) throw new Error("el almacenamiento rechazó el archivo");
-  return body.url as string;
+  const out = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+  if (!res.ok || !out.url) throw new Error(out.error ?? "el servidor no respondió bien");
+  return out.url;
 }
 
 function FileInput({ value, onChange, image }: { value: string; onChange: (v: string) => void; image: boolean }) {
@@ -36,16 +57,17 @@ function FileInput({ value, onChange, image }: { value: string; onChange: (v: st
   return (
     <>
       {image && value && <img className="thumb" src={value} alt="Vista previa" />}
-      <input type="text" value={value ?? ""} placeholder={image ? "Sube una imagen o pega una dirección" : "Sube un PDF o pega una dirección"}
+      <input type="text" value={value ?? ""} aria-label={image ? "Dirección de la imagen" : "Dirección del archivo"}
+        placeholder={image ? "Sube una imagen (máx. 10 MB)" : "Sube un PDF (máx. 10 MB)"}
         onChange={(e) => onChange(e.target.value)} />
-      <input type="file" accept={image ? "image/png,image/jpeg,image/webp,image/gif" : "application/pdf"} disabled={busy}
+      <input type="file" aria-label={image ? "Elegir imagen" : "Elegir PDF"} accept={image ? "image/png,image/jpeg,image/webp,image/gif" : "application/pdf"} disabled={busy}
         onChange={async (e) => {
           const file = e.target.files?.[0];
           if (!file) return;
-          if (file.size > 10 * 1024 * 1024) return toast.error("El archivo supera los 10 MB");
+          if (file.size > 40 * 1024 * 1024) return toast.error("El archivo es demasiado pesado");
           setBusy(true);
           try { onChange(await upload(file)); toast.success("Archivo subido"); }
-          catch (err: any) { toast.error("No se pudo subir: " + err.message); }
+          catch (err) { toast.error("No se pudo subir: " + (err as Error).message); }
           setBusy(false);
         }} />
       {busy && <small>Subiendo…</small>}
@@ -119,7 +141,7 @@ function List({ value = [], onChange }: { value: Row[]; onChange: (v: Row[]) => 
   );
 }
 
-export function FieldInput({ field, value, onChange }: { field: Field; value: any; onChange: (v: any) => void }) {
+export function FieldInput({ field, value, onChange }: { field: Field; value: Value; onChange: (v: Value) => void }) {
   const t = field.type ?? "text";
   const control = () => {
     switch (t) {
@@ -144,7 +166,7 @@ export function FieldInput({ field, value, onChange }: { field: Field; value: an
     }
   };
   // Los grupos de controles no pueden ir dentro de un <label>.
-  const Wrap: any = ["tags", "list", "sections", "image", "file", "select", "ministry"].includes(t) ? "div" : "label";
+  const Wrap = ["tags", "list", "sections", "image", "file", "select", "ministry"].includes(t) ? ("div" as const) : ("label" as const);
   return (
     <Wrap className="field">
       {field.label}{field.required && " *"}

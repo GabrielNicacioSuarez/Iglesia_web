@@ -172,3 +172,9 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .78rem; }
 .logo-auth { height: 72px; margin: 0 auto 22px; }
 @media (max-width: 480px) { .header .logo { height: 46px; } }
 .link { border: 0; background: none; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+
+/* Accesibilidad: foco visible con teclado y sin animaciones si la persona las desactiva. */
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

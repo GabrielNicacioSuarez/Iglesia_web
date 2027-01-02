@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, CalendarDays, Heart, Users } from "lucide-react";
 import { safeUrl, useRows } from "@/lib/db";
 import { useSettings } from "@/lib/settings";
+import { useMeta } from "@/lib/seo";
 import { EventCard, PostCard, upcoming } from "./cards";
 
 const Section = ({ eyebrow, title, to, more, children }: { eyebrow: string; title: string; to?: string; more?: string; children: ReactNode }) => (
@@ -29,6 +30,7 @@ export default function Home() {
   const shownGroups = groups.filter((g) => g.visible);
   const shownTestimonials = testimonials.filter((t) => t.active);
   const i = s.inicio;
+  useMeta(undefined, i.lead);
   const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Lima", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
   const greeting = hour < 12 ? "Buenos días" : hour < 19 ? "Buenas tardes" : "Buenas noches";
 

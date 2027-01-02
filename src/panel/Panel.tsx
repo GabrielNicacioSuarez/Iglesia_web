@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -6,6 +6,7 @@ import {
   Menu, MessageSquareQuote, Moon, Newspaper, Palette, Search, Sun, ChevronDown, ShieldCheck, Tag, UserCog, Users as UsersIcon, UsersRound,
 } from "lucide-react";
 import { db } from "@/lib/db";
+import { errorText } from "@/lib/errors";
 import { useSettings } from "@/lib/settings";
 import { applyTheme } from "@/site/Layout";
 import { AuthContext, Login, useSession } from "./auth";
@@ -147,6 +148,12 @@ export default function Panel() {
   const { settings } = useSettings();
   const userId = session?.user.id;
   useEffect(() => applyTheme(settings.diseno), [settings.diseno]);
+  // Si la sesión termina o cambia de cuenta, no queda nada del usuario anterior en memoria.
+  const previous = useRef(userId);
+  useEffect(() => {
+    if (previous.current && previous.current !== userId) qc.clear();
+    previous.current = userId;
+  }, [userId, qc]);
   useEffect(() => { document.title = "Panel · " + settings.general.short_name; }, [settings.general.short_name]);
 
   const { data: profile, isLoading, error, refetch } = useQuery({
@@ -178,7 +185,7 @@ export default function Panel() {
       <div className="auth">
         <h2>{error ? "No pudimos cargar tu cuenta" : profile?.role === "rechazado" ? "Sin acceso" : "Cuenta pendiente"}</h2>
         <p style={{ marginBlock: 16 }}>
-          {error ? (error as Error).message
+          {error ? errorText(error, "Inténtalo de nuevo en un momento.")
             : profile?.role === "rechazado" ? `La cuenta ${session.user.email} no tiene acceso al panel.`
             : `El administrador todavía no te ha asignado un rol (${session.user.email}).`}
         </p>

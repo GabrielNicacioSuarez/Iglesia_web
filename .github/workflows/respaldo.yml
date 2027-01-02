@@ -1,0 +1,54 @@
+# Copia diaria cifrada de la base y de las fotos y documentos publicados.
+# No hace nada hasta que crees los secretos DATABASE_URL y BACKUP_PASSPHRASE
+# (ver docs/OPERACION.md). Los archivos quedan 30 días en la pestaña Actions.
+name: Respaldo
+
+on:
+  schedule:
+    - cron: "17 8 * * *" # 3:17 a. m. en Perú
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  respaldo:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Comprobar configuración
+        id: cfg
+        run: |
+          if [ -n "$DATABASE_URL" ] && [ "${#BACKUP_PASSPHRASE}" -ge 20 ]; then echo "listo=si" >> "$GITHUB_OUTPUT";
+          else echo "::warning::Falta DATABASE_URL o BACKUP_PASSPHRASE (20 caracteres o más): no se hizo la copia."; fi
+      - name: Crear copia cifrada
+        if: steps.cfg.outputs.listo == 'si'
+        run: |
+          set -euo pipefail
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y >/dev/null
+          sudo apt-get install -y -q postgresql-client-17 >/dev/null
+          PGBIN=/usr/lib/postgresql/17/bin
+          mkdir -p copia/archivos
+          $PGBIN/pg_dump "$DATABASE_URL" --schema=public --format=custom --file=copia/base.dump
+          $PGBIN/psql "$DATABASE_URL" -At -c "
+            select u from (
+              select image_url u from posts union select image_url from events union select image_url from ministries
+              union select image_url from groups union select image_url from testimonials union select image_url from pages
+              union select file_url from downloads
+            ) x where u ~ '^https://[a-z0-9.-]+\.neon\.tech/archivos/'" > copia/archivos.txt
+          while read -r url; do
+            ruta="copia/archivos/${url#*/archivos/}"
+            mkdir -p "$(dirname "$ruta")"
+            curl -fsS --proto '=https' -o "$ruta" "$url" || echo "::warning::No se pudo descargar un archivo"
+          done < copia/archivos.txt
+          (cd copia && find . -type f -exec sha256sum {} + > ../SHA256SUMS) && mv SHA256SUMS copia/
+          tar -czf - copia | gpg --batch --symmetric --cipher-algo AES256 --passphrase-fd 3 -o respaldo.tar.gz.gpg 3<<<"$BACKUP_PASSPHRASE"
+          rm -rf copia
+      - uses: actions/upload-artifact@v4
+        if: steps.cfg.outputs.listo == 'si'
+        with:
+          name: respaldo-${{ github.run_id }}
+          path: respaldo.tar.gz.gpg
+          retention-days: 30

@@ -4,9 +4,9 @@ import { db, Row } from "@/lib/db";
 export const TABLES: Record<string, string> = {
   posts: "Publicación", announcements: "Aviso", events: "Evento", ministries: "Ministerio", tags: "Etiqueta", groups: "Grupo",
   testimonials: "Testimonio", downloads: "Descarga", timeline: "Historia", pages: "Página", site_settings: "Diseño y contenido",
-  contacts: "Mensaje", profiles: "Usuario",
+  contacts: "Mensaje", profiles: "Usuario", backup: "Copia de seguridad",
 };
-export const ACTIONS: Record<string, string> = { INSERT: "Creó", UPDATE: "Modificó", DELETE: "Eliminó" };
+export const ACTIONS: Record<string, string> = { INSERT: "Creó", UPDATE: "Modificó", DELETE: "Eliminó", RESTORE: "Restauró" };
 
 export const itemName = (e: Row) => {
   const d = e.new_data ?? e.old_data ?? {};

@@ -31,8 +31,9 @@ function useTrackView(path: string) {
       const host = new URL(document.referrer).hostname;
       if (host !== location.hostname) source = host.replace(/^www\./, "");
     } catch { /* entrada directa */ }
+    // Las métricas nunca deben molestar al visitante: los fallos se ignoran.
     db.rpc("track_view" as never, { p_path: path, p_visitor: visitor, p_device: innerWidth < 760 ? "celular" : "computadora", p_source: source } as never)
-      .then(() => {});
+      .then(() => {}, () => {});
   }, [path]);
 }
 
@@ -51,7 +52,6 @@ export default function Layout() {
 
   useEffect(() => applyTheme(diseno), [diseno]);
   useEffect(() => { setOpen(false); window.scrollTo(0, 0); }, [pathname]);
-  useEffect(() => { document.title = `${g.name} · ${g.city}`; }, [g.name, g.city]);
 
   const links = [
     ["/", "Inicio"], ["/quienes-somos", "Quiénes somos"], ["/ministerios", "Ministerios"],
@@ -66,6 +66,7 @@ export default function Layout() {
 
   return (
     <div className="site">
+      <a className="skip" href="#contenido">Saltar al contenido</a>
       <div className="topline">
         <div className="wrap">
           <span><MapPin size={14} />{g.address}</span>
@@ -96,7 +97,7 @@ export default function Layout() {
           </div>
         </div>
       </header>
-      <main><Outlet /></main>
+      <main id="contenido" tabIndex={-1}><Outlet /></main>
       <footer className="footer">
         <div className="wrap footer-call">
           <div>

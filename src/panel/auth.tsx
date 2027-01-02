@@ -12,7 +12,8 @@ type Session = NonNullable<Awaited<ReturnType<typeof db.auth.getSession>>["data"
 export function useSession() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   useEffect(() => {
-    db.auth.getSession().then(({ data }) => setSession(data.session));
+    // Si el servidor no responde se muestra el ingreso en vez de quedar cargando.
+    db.auth.getSession().then(({ data }) => setSession(data.session), () => setSession(null));
     const { data } = db.auth.onAuthStateChange((_e, s) => setSession(s));
     return () => data.subscription.unsubscribe();
   }, []);
@@ -61,7 +62,7 @@ export function Login() {
     }
     const { error } = await auth.emailOtp.resetPassword({ email: reset, otp: code.trim(), password });
     setBusy(false);
-    if (error) return setMessage("No se pudo cambiar. Revisa el código (vence en 5 minutos) y usa al menos 8 caracteres.");
+    if (error) return setMessage("No se pudo cambiar. Revisa el código (vence en 5 minutos) y usa al menos 12 caracteres.");
     setReset(null);
     setMessage("Contraseña cambiada. Ya puedes ingresar.");
   };
@@ -71,10 +72,16 @@ export function Login() {
     const { email, password, full_name } = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     setBusy(true);
     setMessage("");
-    const { error } = register
-      ? await db.auth.signUp({ email, password, options: { data: { displayName: full_name } } })
-      : await db.auth.signInWithPassword({ email, password });
-    setBusy(false);
+    let error;
+    try {
+      ({ error } = register
+        ? await db.auth.signUp({ email, password, options: { data: { displayName: full_name } } })
+        : await db.auth.signInWithPassword({ email, password }));
+    } catch {
+      return setMessage("No hay conexión. Inténtalo de nuevo.");
+    } finally {
+      setBusy(false);
+    }
     // Con la verificación activada, crear la cuenta no inicia sesión hasta confirmar el correo.
     if (register && (error as { code?: string } | null)?.code === "session_not_found") {
       setPending(email);
@@ -84,7 +91,7 @@ export function Login() {
       setPending(email);
       return sendCode(email);
     }
-    if (error) return setMessage(register ? error.message : "Correo o contraseña incorrectos.");
+    if (error) return setMessage(register ? "No se pudo crear la cuenta. Revisa los datos o intenta ingresar." : "Correo o contraseña incorrectos.");
     // Neon Auth no avisa del cambio de sesión en la misma pestaña: se recarga el panel.
     window.location.reload();
   };
@@ -117,7 +124,7 @@ export function Login() {
       <form key={reset ? "clave" : "correo"} className="form" onSubmit={recover}>
         {reset ? <>
           <label className="field">Código<input name="code" required inputMode="numeric" autoComplete="one-time-code" maxLength={10} autoFocus /></label>
-          <label className="field">Contraseña nueva<input name="password" type="password" required minLength={8} autoComplete="new-password" /></label>
+          <label className="field">Contraseña nueva (12 caracteres o más)<input name="password" type="password" required minLength={12} autoComplete="new-password" /></label>
         </> : <label className="field">Correo<input name="email" type="email" required autoComplete="email" autoFocus /></label>}
         {message && <p className="note" role="status">{message}</p>}
         <button className="btn btn-primary" disabled={busy}>{busy ? "Espera…" : reset ? "Cambiar contraseña" : "Enviar código"}</button>
@@ -137,7 +144,7 @@ export function Login() {
       <form className="form" onSubmit={submit}>
         {register && <label className="field">Nombre completo<input name="full_name" required maxLength={100} /></label>}
         <label className="field">Correo<input name="email" type="email" required autoComplete="email" /></label>
-        <label className="field">Contraseña<input name="password" type="password" required minLength={8} autoComplete={register ? "new-password" : "current-password"} /></label>
+        <label className="field">{register ? "Contraseña (12 caracteres o más)" : "Contraseña"}<input name="password" type="password" required minLength={register ? 12 : 8} autoComplete={register ? "new-password" : "current-password"} /></label>
         {message && <p className="note" role="status">{message}</p>}
         {register && <label className="check"><input type="checkbox" required /><span>Acepto el <a href="/privacidad" target="_blank" rel="noreferrer">aviso de privacidad</a>.</span></label>}
         <button className="btn btn-primary" disabled={busy}>{busy ? "Espera…" : register ? "Crear cuenta" : "Ingresar"}</button>
