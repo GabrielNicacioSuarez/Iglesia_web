@@ -46,7 +46,7 @@ jobs:
           (cd copia && find . -type f -exec sha256sum {} + > ../SHA256SUMS) && mv SHA256SUMS copia/
           tar -czf - copia | gpg --batch --symmetric --cipher-algo AES256 --passphrase-fd 3 -o respaldo.tar.gz.gpg 3<<<"$BACKUP_PASSPHRASE"
           rm -rf copia
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.cfg.outputs.listo == 'si'
         with:
           name: respaldo-${{ github.run_id }}
